@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="__NAME__">
+  <circle cx="200" cy="200" r="180" fill="currentColor" opacity=".12"/>
+  <circle cx="200" cy="200" r="180" fill="none" stroke="currentColor" stroke-width="8"/>
+  <text x="200" y="228" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="88" fill="currentColor">__INITIALS__</text>
+</svg>

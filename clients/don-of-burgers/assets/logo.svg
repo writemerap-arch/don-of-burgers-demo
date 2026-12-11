@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="Don of Burgers">
+  <defs>
+    <path id="dob-arc" d="M 82 178 A 118 118 0 0 1 318 178" />
+  </defs>
+  <circle cx="200" cy="175" r="152" fill="#111" stroke="#fff" stroke-width="7"/>
+  <text font-family="Montserrat, sans-serif" font-weight="900" font-size="31" letter-spacing="3" fill="#fff">
+    <textPath href="#dob-arc" startOffset="50%" text-anchor="middle">DON OF BURGERS</textPath>
+  </text>
+  <g stroke="#fff" stroke-width="5" stroke-linejoin="round">
+    <path d="M112 196 Q112 128 200 126 Q288 128 288 196 Z" fill="#a9a9a9"/>
+    <path d="M102 200 H298 L292 214 L270 206 L246 218 L222 206 L196 218 L172 206 L150 216 L128 206 L108 214 Z" fill="#e6e6e6"/>
+    <rect x="108" y="220" width="184" height="20" rx="9" fill="#8b8b8b"/>
+    <path d="M114 246 H286 Q284 276 200 278 Q116 276 114 246 Z" fill="#a9a9a9"/>
+  </g>
+  <g fill="#fff">
+    <ellipse cx="160" cy="160" rx="5" ry="3"/><ellipse cx="190" cy="148" rx="5" ry="3"/><ellipse cx="222" cy="156" rx="5" ry="3"/>
+    <ellipse cx="250" cy="170" rx="5" ry="3"/><ellipse cx="146" cy="180" rx="5" ry="3"/><ellipse cx="206" cy="176" rx="5" ry="3"/>
+  </g>
+  <path d="M296 120 C 318 140, 300 160, 316 176 C 330 190, 314 214, 296 224" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M110 300 C 160 318, 250 318, 300 290" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <text x="200" y="428" text-anchor="middle" font-family="Ultra, Georgia, serif" font-size="128" fill="#111" stroke="#fff" stroke-width="10" paint-order="stroke" letter-spacing="-2">DOB</text>
+</svg>
