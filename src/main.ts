@@ -6,6 +6,7 @@ import { FrameSequence } from './sequence';
 import { setupSmoothScroll, setupScrollScenes, introReveal, reducedMotion } from './motion';
 import { setupOrdering, setupTabs, setupViewer } from './menu';
 import { builderMarkup, setupBuilder } from './builder';
+import { setupShowcase } from './showcase';
 
 async function boot() {
   // A client without rendered frames yet falls back to photos.
@@ -31,6 +32,7 @@ async function boot() {
     has('hero') ? R.hero(cfg) : '',
     has('anatomy') ? R.anatomy(cfg) : '',
     has('signatures') ? R.signatures(cfg) : '',
+    has('showcase') ? R.showcase(cfg) : '',
     has('menu') ? R.menu(cfg, builderMarkup(cfg)) : '',
     has('reviews') ? R.reviews(cfg) : '',
     has('visit') ? R.visit(cfg) : '',
@@ -50,6 +52,7 @@ async function boot() {
   const { add, addCustom } = setupOrdering(cfg);
   setupViewer(cfg, add);
   setupBuilder(cfg, addCustom);
+  setupShowcase();
 
   await Promise.all([fontsReady, firstFrames, new Promise((r) => setTimeout(r, reducedMotion ? 0 : 700))]);
   setupScrollScenes(cfg, seq);

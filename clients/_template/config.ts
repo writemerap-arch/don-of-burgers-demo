@@ -31,6 +31,12 @@ const config: ClientConfig = {
   hashtags: ['#__HASHTAG__'],
   sections: ['hero', 'anatomy', 'signatures', 'menu', 'reviews', 'visit'],
   sequence: { desktop: frames('desktop'), mobile: frames('mobile'), heroShare: 0.16 },
+  // One item in 3D: add 'showcase' to sections after 'signatures', then fill this in (README → 3D showcase).
+  // import model from './assets/3d/item.glb?url';
+  // showcase: {
+  //   item: 'item-id', model, kicker: 'In 3D', title: 'Inspect it',
+  //   hotspots: [{ pos: '0 0.09 0.04', normal: '0 0.8 0.6', title: 'Top', note: 'TODO' }],
+  // },
 
   hero: {
     eyebrow: 'TODO: Area · City',

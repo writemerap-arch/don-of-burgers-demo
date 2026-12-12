@@ -13,6 +13,7 @@ const photo = (name: string) => photos[`./assets/photos/${name}.jpg`];
 // Stand-in stock photos (see assets/stock/CREDITS.md) until the restaurant supplies their own
 const stocks = import.meta.glob('./assets/stock/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const stock = (name: string) => stocks[`./assets/stock/${name}.webp`];
+import godfatherModel from './assets/3d/godfather.glb?url';
 // Scroll video frames, made with: npm run frames -- don-of-burgers <video.mp4>
 const frames = (size: 'desktop' | 'mobile') =>
   Object.entries(import.meta.glob('./assets/sequence/*/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)
@@ -34,7 +35,24 @@ const config: ClientConfig = {
   mascot,
   currency: 'PKR',
   hashtags: ['#TheRealBurgers', '#SupportYourLocalBusiness'],
-  sections: ['hero', 'anatomy', 'signatures', 'menu', 'reviews', 'visit'],
+  sections: ['hero', 'anatomy', 'signatures', 'showcase', 'menu', 'reviews', 'visit'],
+  showcase: {
+    item: 'the-godfather',
+    model: godfatherModel,
+    kicker: 'Exhibit B · In 3D',
+    title: 'Inspect the Boss',
+    sub: 'Turn it, zoom in, check every layer. On your phone, put it on your table at real size.',
+    // Anchors are points on the scan's surface (metres), found by raycasting in the browser.
+    // A new model needs new anchors: see "3D showcase" in the README.
+    hotspots: [
+      { pos: '0.0338 0.1019 0.0281', normal: '0.11 0.94 0.31', title: 'Sesame crown', note: 'Soft, toasted, seeded' },
+      { pos: '0.0402 0.0619 0.0468', normal: '0.61 0.54 0.58', title: 'Melted cheddar', note: 'Draped while it’s hot' },
+      { pos: '0.0265 0.0357 0.0511', normal: '0.62 -0.08 0.78', title: 'Double beef', note: 'Seared, juicy middle' },
+      { pos: '0.0258 0.0057 0.0484', normal: '0.41 -0.32 0.85', title: 'Toasted heel', note: 'Holds the line' },
+    ],
+    credit: { text: '3D scan: “Burgereeeee” by Pelicula 360 · CC BY 4.0', url: 'https://sketchfab.com/3d-models/3b3c48751a3d423f80585d38c55b3f97' },
+    verify: 'Stand-in 3D scan of a similar burger. Scan their real Godfather (see assets/3d/CREDITS.md)',
+  },
   sequence: {
     desktop: frames('desktop'),
     mobile: frames('mobile'),

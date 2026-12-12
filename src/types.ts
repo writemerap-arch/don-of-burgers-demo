@@ -96,7 +96,23 @@ export interface BuilderConfig {
   verify?: string;
 }
 
-export type SectionId = 'hero' | 'anatomy' | 'signatures' | 'menu' | 'reviews' | 'visit';
+export type SectionId = 'hero' | 'anatomy' | 'signatures' | 'showcase' | 'menu' | 'reviews' | 'visit';
+
+/** One menu item shown as a real 3D model (photogrammetry scan), with labels and phone AR. */
+export interface ShowcaseConfig {
+  /** menu item id: name, price, description and Add-to-order come from the menu */
+  item: string;
+  /** GLB url, modelled at real-world size in metres so AR shows it life-size */
+  model: string;
+  kicker: string;
+  title: string;
+  sub?: string;
+  /** labels pinned to the model: position "x y z" (metres) and surface normal "x y z" */
+  hotspots: { pos: string; normal: string; title: string; note?: string }[];
+  /** CC BY models must credit the author */
+  credit?: { text: string; url: string };
+  verify?: string;
+}
 
 export interface ClientConfig {
   slug: string;
@@ -111,6 +127,7 @@ export interface ClientConfig {
   hashtags: string[];
   sections: SectionId[];
   sequence?: SequenceConfig;
+  showcase?: ShowcaseConfig;
 
   hero: {
     eyebrow: string;

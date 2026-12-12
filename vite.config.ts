@@ -13,6 +13,6 @@ if (!existsSync(configPath)) throw new Error(`No client config at clients/${clie
 export default defineConfig({
   base: process.env.BASE || '/',
   resolve: { alias: { '@client': configPath } },
-  build: { outDir: process.env.OUT_DIR || `dist/${client}`, emptyOutDir: true, chunkSizeWarningLimit: 900 },
+  build: { outDir: process.env.OUT_DIR || `dist/${client}`, emptyOutDir: true, chunkSizeWarningLimit: 1100 /* model-viewer (3D showcase) is one ~1 MB lazy chunk */ },
   server: { host: true },
 });

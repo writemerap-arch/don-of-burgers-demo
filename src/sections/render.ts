@@ -166,6 +166,59 @@ export function signatures(cfg: ClientConfig) {
   </section>`;
 }
 
+/* ---------------- 3D showcase: one menu item as a real scanned model ---------------- */
+
+export function showcase(cfg: ClientConfig) {
+  const sc = cfg.showcase;
+  const it = sc && findItem(cfg, sc.item);
+  if (!sc || !it) return '';
+  const hotspots = sc.hotspots
+    .map(
+      (h, i) => `<button class="hotspot" slot="hotspot-${i}" data-visibility-attribute="visible" data-position="${esc(h.pos)}" data-normal="${esc(h.normal)}" tabindex="-1">
+        <span class="hotspot__dot">${i + 1}</span><span class="hotspot__label"><b>${esc(h.title)}</b>${h.note ? `<small>${esc(h.note)}</small>` : ''}</span>
+      </button>`,
+    )
+    .join('');
+  return `
+  <section class="showcase" id="inspect"${verify(sc.verify)}>
+    <div class="wrap showcase__grid">
+      <div class="showcase__stage">
+        <model-viewer class="showcase__model" src="${sc.model}" alt="${esc(it.name)}, 3D model you can turn and zoom"
+          camera-controls touch-action="pan-y" disable-tap interaction-prompt="none"
+          auto-rotate auto-rotate-delay="2500" rotation-per-second="14deg"
+          camera-orbit="20deg 72deg auto" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 95deg auto"
+          field-of-view="24deg" min-field-of-view="12deg" max-field-of-view="30deg" interpolation-decay="120"
+          shadow-intensity="1.2" shadow-softness="0.7" exposure="1.05" environment-image="neutral"
+          ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" loading="lazy">
+          ${hotspots}
+          ${it.photo ? `<div slot="poster" class="showcase__poster"><img src="${it.photo}" alt=""><span>Loading 3D…</span></div>` : ''}
+          <div slot="progress-bar" class="showcase__progress"><i data-showcase-progress></i></div>
+          <button slot="ar-button" class="btn btn--solid showcase__ar">See it on your table</button>
+        </model-viewer>
+        <p class="showcase__hint">Drag to turn · Scroll or pinch to zoom</p>
+      </div>
+      <div class="showcase__info">
+        <p class="kicker">${esc(sc.kicker)}</p>
+        <h2 class="h2">${esc(sc.title)}</h2>
+        ${sc.sub ? `<p class="lede">${esc(sc.sub)}</p>` : ''}
+        <div class="showcase__card">
+          <h3 class="showcase__name">${esc(it.name)}</h3>
+          ${it.alias ? `<p class="showcase__alias">a.k.a. “${esc(it.alias)}”</p>` : ''}
+          ${it.desc ? `<p class="showcase__desc">${esc(it.desc)}</p>` : ''}
+          <ol class="showcase__layers">${sc.hotspots.map((h) => `<li>${esc(h.title)}</li>`).join('')}</ol>
+          <div class="showcase__foot">
+            <span class="stamp">${money(cfg, it.price)}</span>
+            ${heat(it.heat)}
+            <button class="btn btn--solid btn--sm" data-add="${it.id}">Add to order</button>
+          </div>
+        </div>
+        <p class="showcase__ar-note" data-ar-note>On a phone? Tap <b>See it on your table</b> to place it in your room, life-size.</p>
+        ${sc.credit ? `<p class="showcase__credit"><a href="${esc(sc.credit.url)}" target="_blank" rel="noopener">${esc(sc.credit.text)}</a></p>` : ''}
+      </div>
+    </div>
+  </section>`;
+}
+
 /* ---------------- menu ---------------- */
 
 function card(cfg: ClientConfig, it: MenuItem, n: number) {
@@ -177,6 +230,7 @@ function card(cfg: ClientConfig, it: MenuItem, n: number) {
     <div class="card__media">
       ${media}
       <span class="card__file">Nº ${String(n).padStart(2, '0')}</span>
+      ${cfg.showcase?.item === it.id ? `<a class="card__3d" href="#inspect" aria-label="See ${esc(it.name)} in 3D">3D</a>` : ''}
       ${it.photo ? `<button class="card__view" data-view="${it.id}" aria-label="View ${esc(it.name)} up close"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>` : ''}
       ${it.photoCredit ? `<span class="card__credit">${esc(it.photoCredit)}</span>` : ''}
     </div>
