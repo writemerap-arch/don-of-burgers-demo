@@ -528,7 +528,7 @@ body.review .row[data-verify], body.review .phone[data-verify] { position: relat
 }
 
 /* ---------- 3D showcase (one item, <model-viewer>) ---------- */
-.showcase { padding: clamp(80px, 10vw, 140px) 0; scroll-margin-top: var(--nav-h); overflow: hidden; }
+.showcase { padding: clamp(80px, 10vw, 140px) 0; overflow: hidden; }
 .showcase__grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(30px, 5vw, 80px); align-items: center; }
 .showcase__stage { position: relative; }
 .showcase__stage::before {
@@ -574,6 +574,8 @@ body.review .row[data-verify], body.review .phone[data-verify] { position: relat
 }
 .hotspot__label b { display: block; font-family: var(--font-heading); font-weight: 800; font-size: .82rem; text-transform: var(--heading-transform); letter-spacing: .02em; }
 .hotspot__label small { display: block; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
+/* flipped by showcase.ts when the label would run past the viewer's right edge */
+.hotspot--left .hotspot__label { left: auto; right: 30px; border-left: 1px solid var(--line); border-right: 3px solid var(--primary); text-align: right; }
 
 .showcase__info .h2 { font-size: clamp(2.2rem, 4.4vw, 3.8rem); }
 .showcase__card {

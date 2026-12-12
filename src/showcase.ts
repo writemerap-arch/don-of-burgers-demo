@@ -15,6 +15,25 @@ export function setupShowcase() {
     if (bar) bar.style.transform = `scaleX(${p})`;
     section.classList.toggle('is-loading', p < 1);
   });
+  // Labels are clipped at the viewer's edge, so as the model turns, put each one on the side that has room.
+  const pins = [...section.querySelectorAll<HTMLElement>('.hotspot')];
+  const placeLabels = () => {
+    const box = mv.getBoundingClientRect();
+    for (const pin of pins) {
+      const label = pin.querySelector<HTMLElement>('.hotspot__label');
+      if (!label || !label.offsetWidth) continue;
+      const x = pin.getBoundingClientRect().left + pin.offsetWidth / 2;
+      const need = label.offsetWidth + 34;
+      pin.classList.toggle('hotspot--left', box.right - x < need && x - box.left >= need);
+    }
+  };
+  // Auto-rotate turns the model rather than the camera, so check a few times a second while on screen.
+  let timer = 0;
+  new IntersectionObserver(([e]) => {
+    clearInterval(timer);
+    if (e.isIntersecting) timer = window.setInterval(placeLabels, 120);
+  }).observe(mv);
+
   mv.addEventListener('load', () => {
     section.classList.add('is-ready');
     // the AR hint only makes sense where AR can actually launch

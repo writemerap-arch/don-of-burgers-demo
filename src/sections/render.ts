@@ -180,8 +180,8 @@ export function showcase(cfg: ClientConfig) {
     )
     .join('');
   return `
-  <section class="showcase" id="inspect"${verify(sc.verify)}>
-    <div class="wrap showcase__grid">
+  <section class="showcase"${verify(sc.verify)}>
+    <div class="wrap showcase__grid" id="inspect">
       <div class="showcase__stage">
         <model-viewer class="showcase__model" src="${sc.model}" alt="${esc(it.name)}, 3D model you can turn and zoom"
           camera-controls touch-action="pan-y" disable-tap interaction-prompt="none"
