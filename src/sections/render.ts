@@ -166,55 +166,51 @@ export function signatures(cfg: ClientConfig) {
   </section>`;
 }
 
-/* ---------------- 3D showcase: one menu item as a real scanned model ---------------- */
+/* ---------------- 3D showcase: one menu item rebuilt in 3D from a photo ---------------- */
 
 export function showcase(cfg: ClientConfig) {
   const sc = cfg.showcase;
   const it = sc && findItem(cfg, sc.item);
   if (!sc || !it) return '';
-  const hotspots = sc.hotspots
+  const labels = sc.layers
     .map(
-      (h, i) => `<button class="hotspot" slot="hotspot-${i}" data-visibility-attribute="visible" data-position="${esc(h.pos)}" data-normal="${esc(h.normal)}" tabindex="-1">
-        <span class="hotspot__dot">${i + 1}</span><span class="hotspot__label"><b>${esc(h.title)}</b>${h.note ? `<small>${esc(h.note)}</small>` : ''}</span>
-      </button>`,
+      (l, i) => `<div class="slabel" data-layer="${i}"><i class="slabel__line"></i><span class="slabel__dot"></span>
+        <span class="slabel__text"><small>${String(i + 1).padStart(2, '0')}</small><b>${esc(l.title)}</b>${l.note ? `<em>${esc(l.note)}</em>` : ''}</span></div>`,
     )
     .join('');
   return `
-  <section class="showcase"${verify(sc.verify)}>
-    <div class="wrap showcase__grid" id="inspect">
-      <div class="showcase__stage">
-        <model-viewer class="showcase__model" src="${sc.model}" alt="${esc(it.name)}, 3D model you can turn and zoom"
-          camera-controls touch-action="pan-y" disable-tap interaction-prompt="none"
-          auto-rotate auto-rotate-delay="2500" rotation-per-second="14deg"
-          camera-orbit="20deg 72deg auto" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 95deg auto"
-          field-of-view="24deg" min-field-of-view="12deg" max-field-of-view="30deg" interpolation-decay="120"
-          shadow-intensity="1.2" shadow-softness="0.7" exposure="1.05" environment-image="neutral"
-          ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" loading="lazy">
-          ${hotspots}
-          ${it.photo ? `<div slot="poster" class="showcase__poster"><img src="${it.photo}" alt=""><span>Loading 3D…</span></div>` : ''}
-          <div slot="progress-bar" class="showcase__progress"><i data-showcase-progress></i></div>
-          <button slot="ar-button" class="btn btn--solid showcase__ar">See it on your table</button>
-        </model-viewer>
-        <p class="showcase__hint">Drag to turn · Scroll or pinch to zoom</p>
-      </div>
-      <div class="showcase__info">
+  <section class="showcase" id="inspect" style="--layers:${sc.layers.length}"${verify(sc.verify)}>
+    <div class="showcase__pin">
+      <div class="showcase__word" aria-hidden="true"><span>${esc(it.name)}</span></div>
+      <div class="showcase__glow" aria-hidden="true"></div>
+      <canvas class="showcase__canvas" aria-label="${esc(it.name)} in 3D: scroll to take it apart, drag to turn it" role="img"></canvas>
+      <img class="showcase__fallback" src="${sc.relief.color}" alt="${esc(it.name)}" loading="lazy">
+      <div class="showcase__labels" aria-hidden="true">${labels}</div>
+
+      <div class="showcase__intro">
         <p class="kicker">${esc(sc.kicker)}</p>
         <h2 class="h2">${esc(sc.title)}</h2>
         ${sc.sub ? `<p class="lede">${esc(sc.sub)}</p>` : ''}
-        <div class="showcase__card">
-          <h3 class="showcase__name">${esc(it.name)}</h3>
-          ${it.alias ? `<p class="showcase__alias">a.k.a. “${esc(it.alias)}”</p>` : ''}
-          ${it.desc ? `<p class="showcase__desc">${esc(it.desc)}</p>` : ''}
-          <ol class="showcase__layers">${sc.hotspots.map((h) => `<li>${esc(h.title)}</li>`).join('')}</ol>
-          <div class="showcase__foot">
-            <span class="stamp">${money(cfg, it.price)}</span>
-            ${heat(it.heat)}
-            <button class="btn btn--solid btn--sm" data-add="${it.id}">Add to order</button>
-          </div>
-        </div>
-        <p class="showcase__ar-note" data-ar-note>On a phone? Tap <b>See it on your table</b> to place it in your room, life-size.</p>
-        ${sc.credit ? `<p class="showcase__credit"><a href="${esc(sc.credit.url)}" target="_blank" rel="noopener">${esc(sc.credit.text)}</a></p>` : ''}
       </div>
+
+      <ol class="showcase__steps" aria-hidden="true">
+        <li data-step="0">The Boss</li><li data-step="1">Anatomy</li><li data-step="2">Built</li><li data-step="3">Yours</li>
+      </ol>
+
+      <div class="showcase__outro">
+        <p class="kicker">${esc(it.tags?.[0] ?? 'Signature')}</p>
+        <h3 class="showcase__name">${esc(it.name)}</h3>
+        ${it.alias ? `<p class="showcase__alias">a.k.a. “${esc(it.alias)}”</p>` : ''}
+        ${it.desc ? `<p class="showcase__desc">${esc(it.desc)}</p>` : ''}
+        <div class="showcase__foot">
+          <span class="stamp">${money(cfg, it.price)}</span>
+          ${heat(it.heat)}
+          <button class="btn btn--solid" data-add="${it.id}">Add to order</button>
+        </div>
+      </div>
+
+      <p class="showcase__hint"><span class="showcase__hint-mouse">Move your mouse to turn it</span><span class="showcase__hint-touch">Drag sideways to turn it</span> · scroll to take it apart</p>
+      ${sc.credit ? `<p class="showcase__credit"><a href="${esc(sc.credit.url)}" target="_blank" rel="noopener">${esc(sc.credit.text)}</a></p>` : ''}
     </div>
   </section>`;
 }

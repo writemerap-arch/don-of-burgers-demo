@@ -74,14 +74,16 @@ Items without a photo get a styled monogram tile, so a demo never shows an empty
 
 ## 3D showcase (one menu item)
 
-A section where visitors turn, zoom and inspect one signature item, with pinned labels. On a phone, **See it on your table** opens it life-size in the room (Android Scene Viewer, iPhone Quick Look). It uses Google's `<model-viewer>`, which only loads when the section is near (about 290 KB gzipped), so the rest of the page stays light.
+A tall section that plays a short film as visitors scroll: the item turns in, comes apart into labelled layers, slams back together, then a beauty shot with the price and **Add to order**. Moving the mouse (or dragging on a phone) turns it about ±30°. It's built from **one good photo**, so it looks exactly like the real thing; it isn't a full 360° model. three.js loads only when the section is near (about 130 KB gzipped), so the rest of the page stays light. Without WebGL it shows the cut-out photo.
 
-1. **Scan the real item.** Use Polycam or Scaniverse on a phone (an iPhone Pro with LiDAR is best). Put it on a plain table in soft, even light and walk slowly around it twice: once at table height, once from above. Export as GLB.
-2. **Clean it up:** `npm run glb -- scan.glb clients/<slug>/assets/3d/item.glb 0.13`. The last number is the item's real width in metres, so AR shows it life-size. The script sits it on the floor, makes it unlit (the scan already has its lighting baked in), cuts it to 120k triangles at most and converts textures to WebP. Aim for under 3 MB.
-3. **Add it to the config:** `import model from './assets/3d/item.glb?url'`, then fill `showcase: { item, model, kicker, title, hotspots, credit? }` and add `'showcase'` to `sections`. The item's menu card gets a "3D" button that jumps to the section.
-4. **Place the labels:** open the demo with `?hotspots` and click the model where a label should go. Each click logs a ready-to-paste `{ pos, normal, … }` line in the console (and copies it). Phones show numbered pins that match the card's numbered list, so keep it to four or five labels.
+1. **Take the photo.** The item on its own, straight from the side at eye level, in soft, even light, on a plain background. Every layer should be visible at the edge. Use the biggest file you have (2000 px or more).
+2. **Build the 3D assets** (Python 3, once: `pip install "rembg[cpu]" onnxruntime opencv-python-headless pillow numpy`):
+   `python3 scripts/photo-to-3d.py photo.jpg clients/<slug>/assets/3d/item`
+   It cuts the item out, estimates its depth and writes `item-color.webp`, `item-depth.png`, `item.json` and `item-grid.jpg`. It runs on the CPU in under a minute; the models download on first run (about 1 GB in all). Everything it uses is free for commercial work: BiRefNet and rembg are MIT, Depth Anything V2 Small is Apache-2.0.
+3. **Mark the layers.** Open `item-grid.jpg` and note, for each line between two layers (top first), a few points from left to right in its 0..1 grid. Put them in `cuts` in `item.json`, for example `[[[0, 0.42], [0.5, 0.33], [1, 0.31]], [[0, 0.64], [1, 0.54]]]`, or save them to a file and re-run with `--cuts cuts.json`. Four or five layers read best. `item-grid.jpg` is only for you; it's not committed.
+4. **Add it to the config:** import `item.json`, `item-color.webp` and `item-depth.png` (see `clients/don-of-burgers/config.ts`), then fill `showcase: { item, relief: { color, depth, meta }, layers, kicker, title, sub?, credit? }` with one `{ title, note }` per layer, top first, and add `'showcase'` to `sections`. The item's menu card gets a "3D" button that jumps to the section.
 
-If you use someone else's model, check its licence allows commercial use, fill `credit`, and list it in `assets/3d/CREDITS.md`.
+If the photo isn't the restaurant's own, check its licence allows commercial use, fill `credit`, and list it in `assets/3d/CREDITS.md`.
 
 ## Before you send a demo
 
@@ -89,11 +91,10 @@ If you use someone else's model, check its licence allows commercial use, fill `
 - Set `demo.by` / `demo.contact` (your studio name and email) in the config
 - Replace any stand-in video with the client's own burger (AI-VIDEO.md), and remove its `credit`
 - Replace stand-in photos with the restaurant's own where you can
-- Replace a stand-in 3D scan with a scan of their own item, and update its `credit`
+- Rebuild the 3D showcase from a photo of their own item (README → 3D showcase), and update its `credit`
 - Check on a real phone: phones get lighter video frames
 - Keep the "Concept demo" ribbon and footer note. It's honest, and it's your call-to-action
 
 ## Dev tools
 
 - Add `?review` to any demo URL to outline every guessed field and stand-in photo.
-- Add `?hotspots` and click the 3D model to get label coordinates for `showcase.hotspots`.

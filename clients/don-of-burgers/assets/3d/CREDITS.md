@@ -1,10 +1,12 @@
-# 3D model
+# 3D showcase
 
-`godfather.glb` is a photogrammetry scan of a real double-decker cheeseburger, standing in for The Godfather until the restaurant's own burger is scanned.
+The Godfather in 3D is built from one stand-in photo of a similar burger (double beef, double cheese, onion rings), until the restaurant's own burger is photographed.
 
-- Original: ["Burgereeeee"](https://sketchfab.com/3d-models/3b3c48751a3d423f80585d38c55b3f97) by [Pelicula 360](https://sketchfab.com/foto.pelicula360)
-- Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Commercial use is allowed with credit, which the page shows under the viewer.
-- Obtained via the Objaverse dataset (allenai/objaverse on Hugging Face)
-- Changes: scaled to real-world size (13 cm across) with the base on the floor (so AR shows it life-size), textures converted to WebP, and the mesh welded and quantized with `npm run glb` (5.7 MB → 0.8 MB)
+- Photo: ["Burger with stir fried rolls"](https://www.pexels.com/photo/burger-with-stir-fried-rolls-17313799/) on Pexels
+- Licence: [Pexels licence](https://www.pexels.com/license/). Free for commercial use, no credit required; the page credits it anyway.
+- Made with `scripts/photo-to-3d.py`: cut out with BiRefNet (MIT, via rembg), depth from Depth Anything V2 Small (Apache-2.0), layer cuts traced by hand.
+  - `godfather-color.webp`: the cut-out photo
+  - `godfather-depth.png`: its depth, 16-bit in red + green
+  - `godfather.json`: size, depth scale and the four layer cuts
 
-To scan their own burger: Polycam or Scaniverse on a phone (iPhone Pro with LiDAR is best). Walk slowly around the burger on a plain table, export GLB, then `npm run glb -- scan.glb godfather.glb 0.13` (see the README).
+To rebuild it from their own burger, see README → 3D showcase.

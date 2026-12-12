@@ -52,7 +52,7 @@ async function boot() {
   const { add, addCustom } = setupOrdering(cfg);
   setupViewer(cfg, add);
   setupBuilder(cfg, addCustom);
-  setupShowcase();
+  setupShowcase(cfg);
 
   await Promise.all([fontsReady, firstFrames, new Promise((r) => setTimeout(r, reducedMotion ? 0 : 700))]);
   setupScrollScenes(cfg, seq);

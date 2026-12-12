@@ -31,11 +31,16 @@ const config: ClientConfig = {
   hashtags: ['#__HASHTAG__'],
   sections: ['hero', 'anatomy', 'signatures', 'menu', 'reviews', 'visit'],
   sequence: { desktop: frames('desktop'), mobile: frames('mobile'), heroShare: 0.16 },
-  // One item in 3D: add 'showcase' to sections after 'signatures', then fill this in (README → 3D showcase).
-  // import model from './assets/3d/item.glb?url';
+  // One item in 3D: build its assets from one photo with scripts/photo-to-3d.py, add 'showcase'
+  // to sections after 'signatures', then fill this in (README → 3D showcase).
+  // import itemMeta from './assets/3d/item.json';
+  // import itemColor from './assets/3d/item-color.webp';
+  // import itemDepth from './assets/3d/item-depth.png';
   // showcase: {
-  //   item: 'item-id', model, kicker: 'In 3D', title: 'Inspect it',
-  //   hotspots: [{ pos: '0 0.09 0.04', normal: '0 0.8 0.6', title: 'Top', note: 'TODO' }],
+  //   item: 'item-id',
+  //   relief: { color: itemColor, depth: itemDepth, meta: itemMeta },
+  //   layers: [{ title: 'Top bun', note: 'TODO' }, { title: 'TODO' }], // one per layer, top first
+  //   kicker: 'In 3D', title: 'Take it apart',
   // },
 
   hero: {

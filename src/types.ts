@@ -98,18 +98,21 @@ export interface BuilderConfig {
 
 export type SectionId = 'hero' | 'anatomy' | 'signatures' | 'showcase' | 'menu' | 'reviews' | 'visit';
 
-/** One menu item shown as a real 3D model (photogrammetry scan), with labels and phone AR. */
+/**
+ * One menu item in 3D, rebuilt from a single photo (scripts/photo-to-3d.py):
+ * a scroll sequence turns it, splits it into labelled layers and puts it back together.
+ */
 export interface ShowcaseConfig {
   /** menu item id: name, price, description and Add-to-order come from the menu */
   item: string;
-  /** GLB url, modelled at real-world size in metres so AR shows it life-size */
-  model: string;
+  /** the files photo-to-3d.py writes: cut-out colour, depth map, and its json */
+  relief: { color: string; depth: string; meta: { aspect: number; zmax: number; cuts: number[][][] } }; // from scripts/photo-to-3d.py
+  /** one label per layer, top to bottom (as many as the json has cuts + 1) */
+  layers: { title: string; note?: string }[];
   kicker: string;
   title: string;
   sub?: string;
-  /** labels pinned to the model: position "x y z" (metres) and surface normal "x y z" */
-  hotspots: { pos: string; normal: string; title: string; note?: string }[];
-  /** CC BY models must credit the author */
+  /** where the photo came from */
   credit?: { text: string; url: string };
   verify?: string;
 }
