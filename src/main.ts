@@ -4,7 +4,7 @@ import { applyTheme } from './themes';
 import * as R from './sections/render';
 import { FrameSequence } from './sequence';
 import { setupSmoothScroll, setupScrollScenes, introReveal, reducedMotion } from './motion';
-import { setupOrdering, setupTabs, setupInspector, fillThumbnails } from './menu';
+import { setupOrdering, setupTabs, setupViewer } from './menu';
 import { builderMarkup, setupBuilder } from './builder';
 
 async function boot() {
@@ -37,7 +37,7 @@ async function boot() {
     '</main>',
     R.footer(cfg),
     R.tray(cfg),
-    R.inspector(),
+    R.viewer(),
   ].join('');
 
   // Scroll video: mobile gets lighter frames.
@@ -45,23 +45,11 @@ async function boot() {
   const seq = cfg.sequence ? new FrameSequence(mobile ? cfg.sequence.mobile : cfg.sequence.desktop) : null;
   const firstFrames = seq ? seq.preload() : Promise.resolve();
 
-  // 3D components (inspector, builder, thumbnails) need WebGL.
-  const webgl = (() => {
-    try {
-      return !!document.createElement('canvas').getContext('webgl2');
-    } catch {
-      return false;
-    }
-  })();
-
   setupSmoothScroll();
   setupTabs();
   const { add, addCustom } = setupOrdering(cfg);
-  if (webgl) {
-    setupInspector(cfg, colors.primary, add);
-    fillThumbnails(cfg, colors.primary);
-    setupBuilder(cfg, colors.primary, addCustom);
-  } else document.querySelectorAll('[data-inspect], .card__note, .builder').forEach((b) => b.remove());
+  setupViewer(cfg, add);
+  setupBuilder(cfg, addCustom);
 
   await Promise.all([fontsReady, firstFrames, new Promise((r) => setTimeout(r, reducedMotion ? 0 : 700))]);
   setupScrollScenes(cfg, seq);

@@ -6,7 +6,7 @@ import logo from './assets/logo.svg?raw';
  * 1. Replace the logo in ./assets/logo.svg (SVG keeps it sharp and lets it be inlined)
  * 2. Drop food photos into ./assets/photos/<item-id>.jpg and reference them with photo('<item-id>')
  * 3. Pick a theme: 'mafia-street' | 'fine-dining' | 'fresh-cafe', then fine-tune colours in themeOverrides
- * 4. Fill in the menu. Burgers can get a `build` (bottom to top) for a free 3D model
+ * 4. Fill in the menu. Items without a photo show a styled monogram tile until you add one
  * 5. Optional scroll video: make a clip (see AI-VIDEO.md), then `npm run frames -- __SLUG__ clip.mp4`
  * 6. Run with: CLIENT=__SLUG__ npm run dev   (add ?review to the URL to see everything marked `verify`)
  */
@@ -67,10 +67,9 @@ const config: ClientConfig = {
         layout: 'cards',
         items: [
           {
-            id: 'signature', name: 'The Signature', price: 0, alias: 'TODO', desc: 'TODO', photo: photo('signature'),
-            build: ['bun-bottom', 'sauce:special', 'lettuce', 'beef', 'cheese', 'tomato', 'bun-top'], verify: 'Fill in',
+            id: 'signature', name: 'The Signature', price: 0, alias: 'TODO', desc: 'TODO', photo: photo('signature'), verify: 'Fill in',
           },
-          { id: 'classic', name: 'The Classic', price: 0, desc: 'TODO', build: ['bun-bottom', 'sauce:mayo', 'beef', 'cheese', 'bun-top'], verify: 'Fill in' },
+          { id: 'classic', name: 'The Classic', price: 0, desc: 'TODO', verify: 'Fill in' },
         ],
       },
       { id: 'sides', name: 'Sides', layout: 'list', items: [{ id: 'fries', name: 'Fries', price: 0 }] },

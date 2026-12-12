@@ -3,26 +3,6 @@
  * Every client folder exports one `ClientConfig` (clients/<slug>/config.ts).
  */
 
-/** Ingredient layers the 3D burger builder knows how to make (bottom → top). */
-export type LayerKind =
-  | 'bun-bottom'
-  | 'bun-top'
-  | 'beef'
-  | 'chicken'
-  | 'cheese'
-  | 'lettuce'
-  | 'tomato'
-  | 'onion'
-  | 'onion-ring'
-  | 'jalapeno'
-  | 'pickle'
-  | 'mushroom'
-  | 'nachos'
-  | 'sauce';
-
-/** A layer is a kind, or `sauce:<name|#hex>` for a coloured sauce (e.g. `sauce:bbq`). */
-export type Layer = LayerKind | `sauce:${string}`;
-
 export type ThemeName = 'mafia-street' | 'fine-dining' | 'fresh-cafe';
 
 export interface ThemeTokens {
@@ -58,10 +38,10 @@ export interface MenuItem {
   /** Short line under the name, e.g. "a.k.a. The Boss". */
   alias?: string;
   desc?: string;
-  /** Resolved URL of a real photo, if we have one. */
+  /** Resolved URL of the item's photo (cards, Family polaroids and the close-up viewer). */
   photo?: string;
-  /** If present the item gets a generated 3D model (bottom → top). */
-  build?: Layer[];
+  /** Small label on the photo, e.g. 'Stand-in photo · Pexels'. Use while a photo isn't the restaurant's own. */
+  photoCredit?: string;
   tags?: string[];
   /** 0–3 chillies. */
   heat?: number;
@@ -102,9 +82,8 @@ export interface BuilderOption {
   id: string;
   label: string;
   price: number;
-  /** patty/cheese get interleaved, toppings sit on top, sauces spread between */
+  /** max 3 patties in total across 'patty' options */
   slot: 'patty' | 'cheese' | 'topping' | 'sauce';
-  layer: Layer;
   max: number;
 }
 
@@ -112,7 +91,7 @@ export interface BuilderConfig {
   kicker: string;
   title: string;
   sub: string;
-  base: { name: string; desc: string; price: number; patty: Layer; cheese: number; sauce: Layer };
+  base: { name: string; desc: string; price: number; photo?: string };
   options: BuilderOption[];
   verify?: string;
 }

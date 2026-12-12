@@ -131,9 +131,9 @@ export function signatures(cfg: ClientConfig) {
               (it, i) => `
             <figure class="evidence__shot${i === 0 ? ' is-first' : ''}" data-i="${i}">
               <span class="evidence__tape" aria-hidden="true"></span>
-              ${it.photo ? `<img src="${it.photo}" alt="${esc(it.name)}">` : it.build ? `<img data-thumb="${it.id}" class="is-thumb" alt="${esc(it.name)}: 3D render">` : ''}
+              ${it.photo ? `<img src="${it.photo}" alt="${esc(it.name)}">` : `<div class="evidence__ph">${esc(initials(it.name))}</div>`}
               <figcaption>Exhibit ${String(i + 1).padStart(2, '0')} · ${esc(it.name)}</figcaption>
-              ${it.build ? `<button class="evidence__3d" data-inspect="${it.id}">Inspect in 3D</button>` : ''}
+              ${it.photo ? `<button class="evidence__view" data-view="${it.id}">View the evidence</button>` : ''}
             </figure>`,
             )
             .join('')}
@@ -171,16 +171,14 @@ export function signatures(cfg: ClientConfig) {
 function card(cfg: ClientConfig, it: MenuItem, n: number) {
   const media = it.photo
     ? `<img src="${it.photo}" alt="${esc(it.name)}" loading="lazy">`
-    : it.build
-      ? `<img data-thumb="${it.id}" alt="${esc(it.name)}: 3D render" class="is-thumb">`
-      : `<div class="card__ph">${esc(initials(it.name))}</div>`;
+    : `<div class="card__ph">${esc(initials(it.name))}</div>`;
   return `
   <article class="card${it.featured ? ' card--featured' : ''}" data-id="${it.id}"${verify(it.verify)}>
     <div class="card__media">
       ${media}
       <span class="card__file">Nº ${String(n).padStart(2, '0')}</span>
-      ${it.build ? `<button class="card__3d" data-inspect="${it.id}" aria-label="Inspect ${esc(it.name)} in 3D"><span>3D</span></button>` : ''}
-      ${!it.photo && it.build ? `<span class="card__note">3D preview · photo coming</span>` : ''}
+      ${it.photo ? `<button class="card__view" data-view="${it.id}" aria-label="View ${esc(it.name)} up close"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>` : ''}
+      ${it.photoCredit ? `<span class="card__credit">${esc(it.photoCredit)}</span>` : ''}
     </div>
     <div class="card__body">
       ${it.tags?.length ? `<div class="card__tags">${it.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
@@ -261,7 +259,7 @@ export function menu(cfg: ClientConfig, builderHtml = '') {
   </section>`;
 }
 
-/* ---------------- order tray + 3D inspector ---------------- */
+/* ---------------- order tray + photo viewer ---------------- */
 
 export function tray(cfg: ClientConfig) {
   const label = cfg.ordering.mode === 'whatsapp' ? 'Send on WhatsApp' : `Call ${cfg.ordering.phone}`;
@@ -280,27 +278,21 @@ export function tray(cfg: ClientConfig) {
   </aside>`;
 }
 
-export function inspector() {
+/** Full-size photo viewer, opened from any [data-view] button. */
+export function viewer() {
   return `
-  <dialog class="inspect" data-inspector aria-label="3D burger inspector">
-    <div class="inspect__stage">
-      <canvas data-inspect-canvas></canvas>
-      <p class="inspect__hint">Drag to spin</p>
-    </div>
+  <dialog class="inspect" data-viewer aria-label="Burger close-up">
+    <div class="inspect__stage"><img data-view-img alt=""><span class="inspect__credit" data-view-credit></span></div>
     <div class="inspect__info">
-      <button class="inspect__close" data-inspect-close aria-label="Close">✕</button>
-      <p class="kicker" data-inspect-kicker></p>
-      <h3 class="h3" data-inspect-name></h3>
-      <p class="inspect__desc" data-inspect-desc></p>
-      <label class="inspect__slider">
-        <span>Assembled</span>
-        <input type="range" min="0" max="1" step="0.01" value="0" data-inspect-explode aria-label="Explode layers">
-        <span>Exploded</span>
-      </label>
-      <ol class="inspect__layers" data-inspect-layers></ol>
+      <button class="inspect__close" data-view-close aria-label="Close">✕</button>
+      <p class="kicker" data-view-kicker></p>
+      <h3 class="h3" data-view-name></h3>
+      <div class="card__tags" data-view-tags></div>
+      <p class="inspect__desc" data-view-desc></p>
       <div class="inspect__foot">
-        <span class="stamp" data-inspect-price></span>
-        <button class="btn btn--solid btn--sm" data-inspect-add>Add to order</button>
+        <span class="stamp" data-view-price></span>
+        <span data-view-heat></span>
+        <button class="btn btn--solid btn--sm" data-view-add>Add to order</button>
       </div>
     </div>
   </dialog>`;

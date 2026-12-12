@@ -1,9 +1,6 @@
 import gsap from 'gsap';
 import type { ClientConfig, MenuItem } from './types';
-import { allItems, esc, findItem, money } from './sections/render';
-import type { Viewer } from './three/viewer';
-
-const load3D = () => import('./three/viewer');
+import { allItems, esc, findItem, heat, money } from './sections/render';
 import { scrollToHash, reducedMotion } from './motion';
 
 /* ---------------- order tray ---------------- */
@@ -110,106 +107,39 @@ export function setupTabs() {
   );
 }
 
-/* ---------------- 3D thumbnails for items without photos ---------------- */
+/* ---------------- photo viewer ---------------- */
 
-export function fillThumbnails(cfg: ClientConfig, rim: string) {
-  const imgs = [...document.querySelectorAll<HTMLImageElement>('img[data-thumb]')];
-  const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb) : setTimeout(cb, 50));
-  if (!imgs.length) return;
-  load3D().then(({ renderThumbnail }) => {
-    const next = () => {
-      const img = imgs.shift();
-      if (!img) return;
-      const it = findItem(cfg, img.dataset.thumb!);
-      try {
-        if (it?.build) img.src = renderThumbnail(it.build, rim);
-      } catch (err) {
-        console.warn('thumbnail failed', err);
-      }
-      idle(next);
-    };
-    idle(next);
-  });
-}
-
-/* ---------------- 3D inspector ---------------- */
-
-export function setupInspector(cfg: ClientConfig, rim: string, add: (id: string, from?: Element) => void) {
-  const dlg = document.querySelector('[data-inspector]') as HTMLDialogElement;
-  const canvas = dlg.querySelector('[data-inspect-canvas]') as HTMLCanvasElement;
-  const slider = dlg.querySelector('[data-inspect-explode]') as HTMLInputElement;
-  const layersEl = dlg.querySelector('[data-inspect-layers]') as HTMLElement;
-  const addBtn = dlg.querySelector('[data-inspect-add]') as HTMLButtonElement;
-  let viewer: Viewer | null = null;
-  let running = false;
+export function setupViewer(cfg: ClientConfig, add: (id: string, from?: Element) => void) {
+  const dlg = document.querySelector('[data-viewer]') as HTMLDialogElement | null;
+  if (!dlg) return;
+  const $ = (k: string) => dlg.querySelector(`[data-view-${k}]`) as HTMLElement;
+  const img = $('img') as HTMLImageElement;
+  const addBtn = $('add');
   let item: MenuItem | undefined;
-  const rot = { y: -0.5, vy: 0.4, x: 0.25 };
-  const explode = { v: 0 };
 
-  const loop = () => {
-    if (!running || !viewer) return;
-    requestAnimationFrame(loop);
-    if (!dragging && !reducedMotion) rot.y += rot.vy * 0.016;
-    rot.vy += (0.4 - rot.vy) * 0.02;
-    const b = viewer.burger;
-    b.explode = explode.v;
-    b.root.rotation.set(rot.x, rot.y, 0);
-    b.root.scale.setScalar(Math.min(1.1, 3.4 / Math.max(b.totalHeight, 2)));
-    viewer.render();
-  };
-
-  let dragging = false;
-  let lastX = 0;
-  canvas.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    lastX = e.clientX;
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    lastX = e.clientX;
-    rot.y += dx * 0.01;
-    rot.vy = dx * 0.6;
-  });
-  canvas.addEventListener('pointerup', () => (dragging = false));
-  slider.addEventListener('input', () => gsap.to(explode, { v: Number(slider.value), duration: 0.4 }));
-
-  const open = async (id: string) => {
+  const open = (id: string) => {
     item = findItem(cfg, id);
-    if (!item?.build) return;
+    if (!item?.photo) return;
+    img.src = item.photo;
+    img.alt = item.name;
+    $('credit').textContent = item.photoCredit ?? '';
+    $('kicker').textContent = item.alias ? `a.k.a. “${item.alias}”` : 'Up close';
+    $('name').textContent = item.name;
+    $('tags').innerHTML = (item.tags ?? []).map((t) => `<span>${esc(t)}</span>`).join('');
+    $('desc').textContent = item.desc ?? '';
+    $('price').textContent = money(cfg, item.price);
+    $('heat').innerHTML = heat(item.heat);
     dlg.showModal();
-    if (!viewer) viewer = new (await load3D()).Viewer(canvas, { rimColor: rim, maxDPR: 1.75 });
-    viewer.camera.position.set(0, 1.6, 8.5);
-    viewer.camera.lookAt(0, 0, 0);
-    viewer.resize();
-    viewer.setBuild(item.build, !reducedMotion);
-    explode.v = 0;
-    slider.value = '0';
-    (dlg.querySelector('[data-inspect-kicker]') as HTMLElement).textContent = item.alias ? `a.k.a. “${item.alias}”` : 'Inspect';
-    (dlg.querySelector('[data-inspect-name]') as HTMLElement).textContent = item.name;
-    (dlg.querySelector('[data-inspect-desc]') as HTMLElement).textContent = item.desc ?? '';
-    (dlg.querySelector('[data-inspect-price]') as HTMLElement).textContent = money(cfg, item.price);
-    layersEl.innerHTML = [...viewer.burger.slots].reverse().map((s) => `<li>${esc(s.label)}</li>`).join('');
-    running = true;
-    loop();
-  };
-  const close = () => {
-    running = false;
-    dlg.close();
+    if (!reducedMotion) gsap.fromTo(img, { scale: 1.12, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9, ease: 'expo.out' });
   };
 
   document.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-inspect]');
-    if (b) open(b.dataset.inspect!);
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
+    if (b) open(b.dataset.view!);
   });
-  dlg.querySelector('[data-inspect-close]')!.addEventListener('click', close);
-  dlg.addEventListener('click', (e) => {
-    if (e.target === dlg) close();
-  });
-  dlg.addEventListener('close', () => (running = false));
+  $('close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
   addBtn.addEventListener('click', () => item && add(item.id, addBtn));
-  window.addEventListener('resize', () => running && viewer?.resize());
 }
 
 export { allItems };

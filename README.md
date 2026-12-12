@@ -4,7 +4,7 @@ One codebase, many restaurant demos. Each prospect is a folder in `clients/` hol
 The shared template turns it into a scroll-animated site with the client's colours, fonts, menu, ordering tray and map:
 
 - **Scroll video**: the hero and the "anatomy" turntable scrub through a real video of the burger as you scroll (Apple-style image sequence)
-- **3D**: an inspector (spin and explode any burger), a build-your-own burger, and rendered thumbnails for items with no photo yet
+- **Photography**: menu cards, "evidence" polaroids and a full-size close-up viewer, plus a build-your-own with a printed order ticket
 
 ```
 clients/
@@ -17,10 +17,9 @@ clients/
 src/
   themes/index.ts     ← design packs: mafia-street, fine-dining, fresh-cafe
   sequence.ts         ← frame loader + canvas scrubber for the scroll video
-  three/              ← procedural 3D burger engine (textures generated in code, no 3D assets needed)
   sections/render.ts  ← page sections generated from the config
   motion.ts           ← GSAP ScrollTrigger + Lenis choreography
-  menu.ts, builder.ts ← order tray, 3D inspector, build-your-own
+  menu.ts, builder.ts ← order tray, photo viewer, build-your-own
 ```
 
 ## Everyday commands
@@ -64,24 +63,23 @@ There's deliberately no index page, so prospects can't browse each other's demos
 | Fonts / overall feel | the theme pack in `src/themes/index.ts` |
 | Sections and their order | `sections: [...]` |
 | Menu | `menu.categories`: `layout: 'cards'` for hero items, `'list'` for price lists |
-| 3D model of a burger | `build: ['bun-bottom', 'sauce:bbq', 'beef', 'cheese', 'bun-top']` (bottom → top) |
+| Photos | `photo: photo('id')` for the restaurant's own, `stock('id')` + `photoCredit` for a labelled stand-in |
 | Build-your-own | `menu.builder` (base + priced options) |
 | Ordering | `ordering.mode: 'call' \| 'whatsapp'` |
 | Logo | `assets/logo.svg` (inlined, so it can use the page fonts) |
 | Scroll video | `sequence` (frames from `npm run frames`), `anatomy.callouts[].y` to aim the labels |
 
-Layers available: `bun-bottom, bun-top, beef, chicken, cheese, lettuce, tomato, onion, onion-ring, jalapeno, pickle, mushroom, nachos, sauce:<bbq|mayo|garlic|spicy|dynamite|cheese|italian|ketchup|special|#hex>`.
-
-Items with a `build` but no photo get a 3D render in place of a photo, so a demo never shows an empty image box.
+Items without a photo get a styled monogram tile, so a demo never shows an empty image box. Stand-in stock photos show a small "Stand-in photo" label; list their sources in `assets/stock/CREDITS.md`.
 
 ## Before you send a demo
 
 - Open it with `?review` and confirm or remove everything outlined in red
 - Set `demo.by` / `demo.contact` (your studio name and email) in the config
 - Replace any stand-in video with the client's own burger (AI-VIDEO.md), and remove its `credit`
-- Check on a real phone: phones get lighter video frames, smaller textures and no ambient occlusion
+- Replace stand-in photos with the restaurant's own where you can
+- Check on a real phone: phones get lighter video frames
 - Keep the "Concept demo" ribbon and footer note. It's honest, and it's your call-to-action
 
 ## Dev tools
 
-- `http://localhost:5173/lab.html` renders every 3D ingredient and the first few burgers side by side, for tuning the look in `src/three/`. It's dev-only and not included in builds.
+- Add `?review` to any demo URL to outline every guessed field and stand-in photo.

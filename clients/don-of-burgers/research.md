@@ -45,7 +45,7 @@ Asad W., Saad D., Awais A., Ibsaam A., all from the public directory page. Negat
 ## Ask the owner
 
 1. Which phone number is current? Do they take WhatsApp orders? If so, set `ordering.mode: 'whatsapp'` and the tray sends the order as a WhatsApp message.
-2. Exact recipes for **The Django, Don Carlo and Chota Don**. These descriptions are placeholders, and the cards show 3D renders because no photos exist.
+2. Exact recipes for **The Django, Don Carlo and Chota Don**. These descriptions are placeholders. All burger cards currently use stock stand-in photos (see `assets/stock/CREDITS.md`): ask for their own photos, or shoot them on the day.
 3. Original logo file (SVG/AI/PDF) and recent high-resolution food photos. The current photos are cropped from 2019 menu posters (~300px).
 4. Whether custom builds ("Make your own Don") are allowed at Chota Don + extras pricing.
 5. Current prices (the listing is community-maintained).
