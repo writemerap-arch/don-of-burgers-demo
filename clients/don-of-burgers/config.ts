@@ -64,7 +64,7 @@ const config: ClientConfig = {
   },
 
   hero: {
-    eyebrow: 'Old GT Road · Gujrat',
+    eyebrow: 'Don of Burgers · Gujrat',
     headline: ['An offer', 'your hunger', "can't refuse."],
     sub: 'Stacked-high beef, crispy Zingoo chicken and sauces made the Don’s way. Every burger comes with fries. Respect the Family.',
     ctas: [
