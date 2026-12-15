@@ -356,15 +356,19 @@ export function reviews(cfg: ClientConfig) {
     [...items, ...items]
       .map((q) => `<figure class="quote"><blockquote>“${esc(q.quote)}”</blockquote><figcaption>${esc(q.author)}</figcaption></figure>`)
       .join('');
+  // two rows only when there are enough reviews that none shows twice on screen at once
   const half = Math.ceil(r.items.length / 2);
+  const rows = r.items.length >= 8
+    ? `<div class="marquee"><div class="marquee__track">${row(r.items.slice(0, half))}</div></div>
+    <div class="marquee marquee--rev"><div class="marquee__track">${row(r.items.slice(half))}</div></div>`
+    : `<div class="marquee"><div class="marquee__track">${row(r.items)}</div></div>`;
   return `
   <section class="reviews" id="reviews">
     <div class="wrap sec-head" data-reveal>
       <p class="kicker">${esc(r.kicker)}</p>
       <h2 class="h2">${esc(r.title)}</h2>
     </div>
-    <div class="marquee"><div class="marquee__track">${row(r.items.slice(0, half))}</div></div>
-    <div class="marquee marquee--rev"><div class="marquee__track">${row(r.items.slice(half).concat(r.items.slice(0, 1)))}</div></div>
+    ${rows}
   </section>`;
 }
 
