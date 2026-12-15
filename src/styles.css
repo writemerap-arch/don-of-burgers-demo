@@ -111,7 +111,16 @@ body.is-loading #app { visibility: hidden; }
 .nav__links a::after { content: ''; position: absolute; left: 0; right: 100%; bottom: -6px; height: 2px; background: var(--primary); transition: right .3s; }
 .nav__links a:hover { color: var(--ink); }
 .nav__links a:hover::after { right: 0; }
-@media (max-width: 760px) { .nav__links { display: none; } .nav .btn { margin-left: auto; } }
+@media (max-width: 760px) {
+  /* phones keep one link, to the menu, beside the call button */
+  .nav__links { gap: 0; }
+  .nav__links a:not([href="#menu"]) { display: none; }
+  .nav__links a { padding: 14px 12px; }
+  .nav__links a::after { left: 12px; right: calc(100% - 12px); bottom: 8px; }
+  .nav__links a:hover::after { right: 12px; }
+  .nav { gap: 4px; }
+  .nav__links { margin-left: auto; }
+}
 
 /* ---------- hero ---------- */
 .hero { position: relative; min-height: 100svh; display: grid; align-items: center; padding: calc(var(--nav-h) + 30px) 0 120px; overflow: hidden; }
