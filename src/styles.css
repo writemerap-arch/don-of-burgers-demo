@@ -340,7 +340,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .heat { display: inline-flex; gap: 1px; color: var(--accent); vertical-align: middle; margin-left: 4px; }
 .heat svg { width: 16px; height: 16px; }
 .add {
-  margin-left: auto; border: 2px solid var(--primary); background: transparent; color: var(--primary); border-radius: var(--radius);
+  position: relative; margin-left: auto; border: 2px solid var(--primary); background: transparent; color: var(--primary); border-radius: var(--radius);
   font-family: var(--font-heading); font-weight: 800; text-transform: var(--heading-transform); font-size: .8rem; letter-spacing: .06em; padding: 8px 14px; transition: all .2s;
 }
 .add:hover { background: var(--primary); color: var(--on-primary); }
@@ -384,7 +384,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tline { display: grid; grid-template-columns: 1fr auto 96px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--on-primary) 18%, transparent); font-weight: 600; font-size: .92rem; }
 .tline > span:last-child { text-align: right; font-family: var(--font-mono); }
 .qty { display: inline-flex; align-items: center; gap: 8px; }
-.qty button { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; background: none; line-height: 1; padding: 0; }
+.qty button { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; background: none; line-height: 1; padding: 0; position: relative; }
+/* small controls keep their look but get a finger-sized (44px) tap area */
+.qty button::after, .add--sm::after, .evidence__view::after, .add::after { content: ''; position: absolute; inset: -9px; }
+.add::after { inset: -2px; }
+.add--sm::after { inset: -6px; }
+.evidence__view::after { inset: -7px -2px; }
 .tray__note { font-family: var(--font-mono); font-size: .75rem; margin: 10px 0 4px; opacity: .8; }
 .flydot { position: fixed; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); z-index: 70; pointer-events: none; box-shadow: 0 0 0 3px var(--bg); }
 @media (max-width: 560px) { .tray .btn--ghost { display: none; } .tray__bar .btn--solid { padding-inline: 12px; } }
