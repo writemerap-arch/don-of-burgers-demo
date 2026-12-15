@@ -123,10 +123,15 @@ export class SequenceCanvas {
     if (f) {
       ctx.globalCompositeOperation = 'destination-in';
       const x0 = Math.max(dx, 0), x1 = Math.min(dx + dw, w);
+      // eased ramps (slow start), so a bright edge in the footage fades out instead of showing as a line
       const ramp = (g: CanvasGradient, a: number, b: number) => {
+        a = Math.min(a, 0.49);
+        b = Math.min(b, 0.49);
         g.addColorStop(0, a ? 'rgba(0,0,0,0)' : '#000');
-        g.addColorStop(Math.min(a, 0.49), '#000');
-        g.addColorStop(Math.max(1 - b, 0.51), '#000');
+        if (a) { g.addColorStop(a * 0.45, 'rgba(0,0,0,0.12)'); g.addColorStop(a * 0.75, 'rgba(0,0,0,0.55)'); }
+        g.addColorStop(Math.max(a, 0.001), '#000');
+        g.addColorStop(Math.min(1 - b, 0.999), '#000');
+        if (b) { g.addColorStop(1 - b * 0.75, 'rgba(0,0,0,0.55)'); g.addColorStop(1 - b * 0.45, 'rgba(0,0,0,0.12)'); }
         g.addColorStop(1, b ? 'rgba(0,0,0,0)' : '#000');
         return g;
       };

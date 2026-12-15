@@ -98,7 +98,7 @@ function setupStoryScenes(cfg: ClientConfig, seq: FrameSequence | null) {
   const anatCanvas = document.querySelector<HTMLCanvasElement>('[data-reel="anatomy"]');
   if (anatomy) {
     const callouts = gsap.utils.toArray<HTMLElement>('.callout');
-    const reel = seq && anatCanvas ? new SequenceCanvas(anatCanvas, seq, { fit: 'contain', anchorY: 0.5, range: [heroShare, 1], anchorX: 1, feather: [0.3, 0, 0.1, 0.12] }) : null;
+    const reel = seq && anatCanvas ? new SequenceCanvas(anatCanvas, seq, { fit: 'contain', anchorY: 0.5, range: [heroShare, 1], anchorX: 1, feather: [0.42, 0, 0.14, 0.16] }) : null;
     reel?.draw(0, true);
     const tl = gsap.timeline({
       scrollTrigger: {
