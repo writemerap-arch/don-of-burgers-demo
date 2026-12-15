@@ -57,6 +57,7 @@ async function boot() {
   await Promise.all([fontsReady, firstFrames, new Promise((r) => setTimeout(r, reducedMotion ? 0 : 700))]);
   setupScrollScenes(cfg, seq);
 
+  document.body.classList.remove('is-loading');
   loader.classList.add('is-done');
   setTimeout(() => loader.remove(), 900);
   introReveal();
