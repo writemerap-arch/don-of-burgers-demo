@@ -51,7 +51,7 @@ const config: ClientConfig = {
     ],
     kicker: 'Exhibit B · In 3D',
     title: 'Take the Boss apart',
-    sub: 'Scroll and it comes apart, layer by layer. Move your mouse, or drag, to turn it.',
+    sub: 'Scroll and it comes apart, layer by layer. Drag it to turn it around.',
     credit: { text: '3D built from a stand-in photo · Pexels', url: 'https://www.pexels.com/photo/burger-with-stir-fried-rolls-17313799/' },
     verify: 'Built from a stand-in photo, not their burger. Photograph their Godfather and rebuild it (README → 3D showcase)',
   },
