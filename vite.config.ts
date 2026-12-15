@@ -13,6 +13,11 @@ if (!existsSync(configPath)) throw new Error(`No client config at clients/${clie
 export default defineConfig({
   base: process.env.BASE || '/',
   resolve: { alias: { '@client': configPath } },
-  build: { outDir: process.env.OUT_DIR || `dist/${client}`, emptyOutDir: true, chunkSizeWarningLimit: 600 /* three.js (3D showcase) is one ~500 kB lazy chunk */ },
+  build: {
+    outDir: process.env.OUT_DIR || `dist/${client}`,
+    emptyOutDir: true,
+    // two pages: the website and its admin (orders + content)
+    rollupOptions: { input: { main: resolve(__dirname, 'index.html'), admin: resolve(__dirname, 'admin/index.html') } },
+    chunkSizeWarningLimit: 600 /* three.js (3D showcase) is one ~500 kB lazy chunk */ },
   server: { host: true },
 });

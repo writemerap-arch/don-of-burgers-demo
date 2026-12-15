@@ -3,6 +3,8 @@
  * Every client folder exports one `ClientConfig` (clients/<slug>/config.ts).
  */
 
+import type { Content, ModifierGroup, PrivateSettings, StoreSettings } from './shop/types';
+
 export type ThemeName = 'mafia-street' | 'fine-dining' | 'fresh-cafe';
 
 export interface ThemeTokens {
@@ -48,12 +50,22 @@ export interface MenuItem {
   featured?: boolean;
   /** Mark details we guessed and must confirm with the client (shown with ?review). */
   verify?: string;
+  /** option groups (menu.groups ids) the customer can pick from: extras, sauces, drink… */
+  groups?: string[];
+  /** CMS: shown greyed out, can't be ordered */
+  soldOut?: boolean;
+  /** CMS: not shown at all */
+  hidden?: boolean;
+  /** CMS: old price, shown struck through (deals) */
+  was?: number;
 }
 
 export interface MenuCategory {
   id: string;
   name: string;
   blurb?: string;
+  /** CMS: not shown on the site (its items can still be option groups' source) */
+  hidden?: boolean;
   /** 'cards' = big feature cards, 'list' = compact price list. */
   layout: 'cards' | 'list';
   items: MenuItem[];
@@ -78,22 +90,26 @@ export interface SequenceConfig {
   verify?: string;
 }
 
-export interface BuilderOption {
-  id: string;
-  label: string;
-  price: number;
-  /** max 3 patties in total across 'patty' options */
-  slot: 'patty' | 'cheese' | 'topping' | 'sauce';
-  max: number;
-}
-
+/** "Build it your way": a big, playful editor for one menu item's option groups. */
 export interface BuilderConfig {
   kicker: string;
   title: string;
   sub: string;
-  base: { name: string; desc: string; price: number; photo?: string };
-  options: BuilderOption[];
+  /** menu item id; its option groups are the builder's choices */
+  item: string;
   verify?: string;
+}
+
+/** Online ordering, order management and CMS defaults (see docs/ORDERING-AND-ADMIN-PLAN.md). */
+export interface ShopConfig {
+  /** demo = data lives in the browser (pitching); supabase = real orders */
+  backend: { kind: 'demo' } | { kind: 'supabase'; url: string; anonKey: string };
+  /** first-run settings; the admin can change all of them */
+  store: Omit<StoreSettings, 'hours' | 'phone' | 'tel'> & Partial<Pick<StoreSettings, 'hours' | 'phone' | 'tel'>>;
+  content: Content;
+  private: PrivateSettings;
+  /** demo mode only: the admin passcode (real logins use Supabase Auth) */
+  demoPin?: string;
 }
 
 export type SectionId = 'hero' | 'anatomy' | 'signatures' | 'showcase' | 'menu' | 'reviews' | 'visit';
@@ -150,6 +166,8 @@ export interface ClientConfig {
     categories: MenuCategory[];
     footnote?: string;
     builder?: BuilderConfig;
+    /** option groups items can use (extras, sauces, drinks…) */
+    groups?: ModifierGroup[];
   };
   ordering: {
     mode: 'call' | 'whatsapp';
@@ -168,4 +186,6 @@ export interface ClientConfig {
     services: string[];
   };
   demo: { by: string; contact: string; note: string };
+  /** online ordering + admin; without it the site keeps the simple call-to-order tray */
+  shop?: ShopConfig;
 }

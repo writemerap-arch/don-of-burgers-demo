@@ -19,8 +19,29 @@ src/
   sequence.ts         ← frame loader + canvas scrubber for the scroll video
   sections/render.ts  ← page sections generated from the config
   motion.ts           ← GSAP ScrollTrigger + Lenis choreography
-  menu.ts, builder.ts ← order tray, photo viewer, build-your-own
+  menu.ts, builder.ts ← photo viewer, build-your-own
+  shop/               ← pricing engine, order lifecycle, backends (demo + Supabase)
+  order/              ← customer ordering: item sheet, cart, checkout, order tracking
+  admin/              ← the restaurant's admin at /<slug>/admin/ (orders + content)
+admin/index.html      ← admin page entry
+supabase/schema.sql   ← live backend: tables, pricing functions, security rules
+tests/                ← pricing + database tests (`npm test`)
 ```
+
+## Online ordering and the admin
+
+Every demo with a `shop` section in its config takes orders: customers pick options, see the full bill
+(delivery, minimum order, promo, tax), and pay cash on delivery or by JazzCash/Easypaisa with a transaction ID.
+The restaurant runs it from **`/<slug>/admin/`**:
+
+- **Orders:** live board that rings on new orders; accept with a time, send out with a rider, record the cash; verify wallet payments; print kitchen tickets
+- **Menu:** prices, sold out, hide/show, photos, extras and sauces
+- **Posters:** the deals strip on the menu, with start and end dates
+- **Reports, Customers, Settings:** sales, busiest hours, rider cash; regulars and blocking; hours, delivery areas, payments, promo codes
+
+In the demo, orders live in the browser: open the site and the admin side by side and place an order.
+The demo passcode is in the config (`shop.demoPin`). For a real restaurant, follow **docs/GO-LIVE.md** (Supabase, free tier).
+The design reasoning is in **docs/ORDERING-AND-ADMIN-PLAN.md**.
 
 ## Everyday commands
 
@@ -47,6 +68,12 @@ npm run frames -- some-client clip.mp4
 ```
 
 Turns a short burger video into scroll frames. See **AI-VIDEO.md** for how to film the clip or generate it with AI from the client's photo.
+
+```bash
+npm test
+```
+
+Runs the pricing tests. Add `PGTEST_DB=<database>` to also run the database tests against a local Postgres.
 
 ```bash
 npm run build:all

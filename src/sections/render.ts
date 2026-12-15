@@ -153,7 +153,7 @@ export function signatures(cfg: ClientConfig) {
                 <div class="dossier__foot">
                   <span class="stamp">${money(cfg, it.price)}</span>
                   ${heat(it.heat)}
-                  <button class="btn btn--ghost btn--sm" data-add="${it.id}">Add to order</button>
+                  ${it.soldOut ? '<span class="soldout">Sold out</span>' : `<button class="btn btn--ghost btn--sm" data-add="${it.id}">Add to order</button>`}
                 </div>
               </article>`,
               )
@@ -205,7 +205,7 @@ export function showcase(cfg: ClientConfig) {
         <div class="showcase__foot">
           <span class="stamp">${money(cfg, it.price)}</span>
           ${heat(it.heat)}
-          <button class="btn btn--solid" data-add="${it.id}">Add to order</button>
+          ${it.soldOut ? '<span class="soldout">Sold out</span>' : `<button class="btn btn--solid" data-add="${it.id}">Add to order</button>`}
         </div>
       </div>
 
@@ -217,15 +217,25 @@ export function showcase(cfg: ClientConfig) {
 
 /* ---------------- menu ---------------- */
 
+const addBtn = (it: MenuItem, small: boolean) =>
+  it.soldOut
+    ? `<span class="soldout${small ? ' soldout--sm' : ''}">Sold out</span>`
+    : small
+      ? `<button class="add add--sm" data-add="${it.id}" aria-label="Add ${esc(it.name)} to order">+</button>`
+      : `<button class="add" data-add="${it.id}" aria-label="Add ${esc(it.name)} to order">Add <b>+</b></button>`;
+const price = (cfg: ClientConfig, it: MenuItem) => `${money(cfg, it.price)}${it.was ? ` <s>${money(cfg, it.was)}</s>` : ''}`;
+const inCart = (it: MenuItem) => `<span class="incart" data-incart="${it.id}" hidden></span>`;
+
 function card(cfg: ClientConfig, it: MenuItem, n: number) {
   const media = it.photo
     ? `<img src="${it.photo}" alt="${esc(it.name)}" loading="lazy">`
     : `<div class="card__ph">${esc(initials(it.name))}</div>`;
   return `
-  <article class="card${it.featured ? ' card--featured' : ''}" data-id="${it.id}"${verify(it.verify)}>
+  <article class="card${it.featured ? ' card--featured' : ''}${it.soldOut ? ' is-soldout' : ''}" data-id="${it.id}"${verify(it.verify)}>
     <div class="card__media">
       ${media}
       <span class="card__file">Nº ${String(n).padStart(2, '0')}</span>
+      ${inCart(it)}
       ${cfg.showcase?.item === it.id ? `<a class="card__3d" href="#inspect" aria-label="See ${esc(it.name)} in 3D">3D</a>` : ''}
       ${it.photo ? `<button class="card__view" data-view="${it.id}" aria-label="View ${esc(it.name)} up close"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>` : ''}
       ${it.photoCredit ? `<span class="card__credit">${esc(it.photoCredit)}</span>` : ''}
@@ -236,9 +246,9 @@ function card(cfg: ClientConfig, it: MenuItem, n: number) {
       ${it.alias ? `<p class="card__alias">a.k.a. “${esc(it.alias)}”</p>` : ''}
       ${it.desc ? `<p class="card__desc">${esc(it.desc)}</p>` : ''}
       <div class="card__foot">
-        <span class="stamp">${money(cfg, it.price)}</span>
+        <span class="stamp">${price(cfg, it)}</span>
         ${heat(it.heat)}
-        <button class="add" data-add="${it.id}" aria-label="Add ${esc(it.name)} to order">Add <b>+</b></button>
+        ${addBtn(it, false)}
       </div>
     </div>
   </article>`;
@@ -248,18 +258,18 @@ function list(cfg: ClientConfig, cat: MenuCategory) {
   return `<ul class="pricelist">${cat.items
     .map(
       (it) => `
-    <li class="row" data-id="${it.id}"${verify(it.verify)}>
+    <li class="row${it.soldOut ? ' is-soldout' : ''}" data-id="${it.id}"${verify(it.verify)}>
       ${it.photo ? `<img class="row__img" src="${it.photo}" alt="" loading="lazy">` : ''}
-      <span class="row__name">${esc(it.name)}${heat(it.heat)}${it.desc ? `<small>${esc(it.desc)}</small>` : ''}</span>
+      <span class="row__name">${esc(it.name)}${heat(it.heat)}${it.desc ? `<small>${esc(it.desc)}</small>` : ''}${inCart(it)}</span>
       <span class="row__dots" aria-hidden="true"></span>
-      <span class="row__price">${money(cfg, it.price)}</span>
-      <button class="add add--sm" data-add="${it.id}" aria-label="Add ${esc(it.name)} to order">+</button>
+      <span class="row__price">${price(cfg, it)}</span>
+      ${addBtn(it, true)}
     </li>`,
     )
     .join('')}</ul>`;
 }
 
-export function menu(cfg: ClientConfig, builderHtml = '') {
+export function menu(cfg: ClientConfig, builderHtml = '', dealsHtml = '') {
   const m = cfg.menu;
   let n = 0;
   const cards = m.categories.filter((c) => c.layout === 'cards');
@@ -272,6 +282,7 @@ export function menu(cfg: ClientConfig, builderHtml = '') {
         <h2 class="h2">${esc(m.title)}</h2>
         <p class="lede">${esc(m.sub)}</p>
       </header>
+      ${dealsHtml}
       <nav class="tabs" aria-label="Menu categories">
         <div class="tabs__inner">
           ${[

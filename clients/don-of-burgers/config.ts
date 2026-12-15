@@ -68,7 +68,7 @@ const config: ClientConfig = {
     headline: ['An offer', 'your hunger', "can't refuse."],
     sub: 'Stacked-high beef, crispy Zingoo chicken and sauces made the Don’s way. Every burger comes with fries. Respect the Family.',
     ctas: [
-      { label: 'See the menu', href: '#menu', style: 'solid' },
+      { label: 'Order online', href: '#menu', style: 'solid' },
       { label: 'Call to order', href: 'tel:+92533520525', style: 'ghost' },
     ],
     burger: 'the-godfather',
@@ -98,24 +98,48 @@ const config: ClientConfig = {
   menu: {
     kicker: 'The Books',
     title: 'The full menu',
-    sub: 'Every burger comes with fries. Tap the magnifier for a close-up, then build your order and call it in.',
+    sub: 'Every burger comes with fries. Tap a burger to add extras and sauces, then order online for delivery or pickup. Cash on delivery.',
     builder: {
       kicker: 'Make your own Don',
       title: 'Build it your way',
       sub: 'Start with a Chota Don and stack it up. Every extra is priced from the menu, and your ticket prints as you go.',
-      base: { name: 'Chota Don', desc: 'Bun, beef patty, cheese, house sauce', price: 400, photo: stock('chota-don') },
-      options: [
-        { id: 'beef', label: 'Extra beef patty', price: 299, slot: 'patty', max: 3 },
-        { id: 'chicken', label: 'Crispy chicken patty', price: 299, slot: 'patty', max: 3 },
-        { id: 'cheese', label: 'Cheese slice', price: 70, slot: 'cheese', max: 3 },
-        { id: 'jalapeno', label: 'Jalapeños', price: 70, slot: 'topping', max: 2 },
-        { id: 'garlic', label: 'Garlic mayo', price: 70, slot: 'sauce', max: 1 },
-        { id: 'bbq', label: 'Smokey BBQ', price: 70, slot: 'sauce', max: 1 },
-        { id: 'dynamite', label: 'Dynamite sauce', price: 70, slot: 'sauce', max: 1 },
-        { id: 'italian', label: 'Italian cheese sauce', price: 150, slot: 'sauce', max: 1 },
-      ],
+      item: 'chota-don',
       verify: 'Built from their Extras prices on top of the Chota Don. Confirm they accept custom builds',
     },
+    // Options a customer can add to an item. Prices are from their Extras, Sauces and Drinks lists.
+    groups: [
+      {
+        id: 'patties', name: 'Extra patty', min: 0, max: 3,
+        options: [
+          { id: 'beef', name: 'Beef patty', price: 299, max: 3 },
+          { id: 'chicken', name: 'Crispy chicken patty', price: 299, max: 3 },
+        ],
+      },
+      {
+        id: 'extras', name: 'Extras', min: 0, max: 5,
+        options: [
+          { id: 'cheese', name: 'Cheese slice', price: 70, max: 3 },
+          { id: 'jalapenos', name: 'Jalapeños', price: 70, max: 2 },
+        ],
+      },
+      {
+        id: 'sauces', name: 'Sauces', min: 0, max: 3,
+        options: [
+          { id: 'dynamite', name: 'Dynamite sauce', price: 70 },
+          { id: 'garlic-mayo', name: 'Garlic mayo', price: 70 },
+          { id: 'smokey-bbq', name: 'Smokey BBQ', price: 70 },
+          { id: 'spicy-mayo', name: 'Spicy mayo', price: 70 },
+          { id: 'italian-cheese', name: 'Italian cheese sauce', price: 150 },
+        ],
+      },
+      {
+        id: 'drink', name: 'Add a drink', min: 0, max: 4,
+        options: [
+          { id: 'soft-drink', name: 'Soft drink', price: 130, max: 4 },
+          { id: 'water', name: 'Mineral water', price: 90, max: 4 },
+        ],
+      },
+    ],
     footnote: 'Prices in PKR. Prices and availability may change. Please confirm with the restaurant.',
     categories: [
       {
@@ -125,55 +149,55 @@ const config: ClientConfig = {
         layout: 'cards',
         items: [
           {
-            id: 'the-godfather', name: 'The Godfather', alias: 'The boss of the family', price: 850, featured: true, heat: 1,
+            id: 'the-godfather', name: 'The Godfather', alias: 'The boss of the family', price: 850, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Double beef patties, double cheese, crispy onion ring, nacho crunch, lettuce, tomato and house cheese sauce.',
             photo: stock('the-godfather'), photoCredit: 'Stand-in photo · Pexels', tags: ['Best seller', 'Beef'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
           },
           {
-            id: 'don-of-zingoo', name: 'Don of Zingoo', alias: 'The heavyweight', price: 850, featured: true, heat: 2,
+            id: 'don-of-zingoo', name: 'Don of Zingoo', alias: 'The heavyweight', price: 850, featured: true, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Two crispy zinger fillets stacked with cheese, jalapeños, lettuce and spicy mayo.',
             photo: stock('don-of-zingoo'), photoCredit: 'Stand-in photo · Pexels', tags: ['Chicken', 'Double'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
           },
           {
-            id: 'the-django', name: 'The Django', alias: 'Unchained', price: 1099, heat: 2,
+            id: 'the-django', name: 'The Django', alias: 'Unchained', price: 1099, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'The biggest order on the books: crispy chicken, double cheese, onion ring, jalapeños and smokey BBQ sauce.',
             photo: stock('the-django'), photoCredit: 'Stand-in photo · Pexels', tags: ['Chicken', 'XL'],
             verify: 'No photo or description found online; one directory lists it as chicken. Get the recipe and a photo. Photo is a stock stand-in: replace with theirs',
           },
           {
-            id: 'smokey-brando', name: 'Smokey Brando', alias: 'Makes you an offer', price: 650, featured: true, heat: 1,
+            id: 'smokey-brando', name: 'Smokey Brando', alias: 'Makes you an offer', price: 650, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, cheese, fresh tomato and a crispy onion ring, finished with smokey BBQ sauce.',
             photo: stock('smokey-brando'), photoCredit: 'Stand-in photo · Pexels', tags: ['Beef', 'Smokey'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
           },
           {
-            id: 'don-montana', name: 'Don Montana', alias: 'Say hello to my little jalapeño', price: 650, featured: true, heat: 3,
+            id: 'don-montana', name: 'Don Montana', alias: 'Say hello to my little jalapeño', price: 650, featured: true, heat: 3, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty and cheese under a pile of jalapeños, with garlic mayo and a BBQ drizzle.',
             photo: stock('don-montana'), photoCredit: 'Stand-in photo · Unsplash', tags: ['Beef', 'Hot'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
           },
           {
-            id: 'don-carlo', name: 'Don Carlo', alias: 'The smooth operator', price: 699, heat: 0,
+            id: 'don-carlo', name: 'Don Carlo', alias: 'The smooth operator', price: 699, heat: 0, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, melted cheese, sautéed mushrooms and Italian cheese sauce.',
             photo: stock('don-carlo'), photoCredit: 'Stand-in photo · Pexels', tags: ['Beef', 'Mushroom'],
             verify: 'Description is a placeholder (no details online). Get the real recipe and a photo. Photo is a stock stand-in: replace with theirs',
           },
           {
-            id: 'juicy-joe', name: 'Juicy Joe', alias: 'Talks with his mouth full', price: 650, featured: true, heat: 1,
+            id: 'juicy-joe', name: 'Juicy Joe', alias: 'Talks with his mouth full', price: 650, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, cheese, tomato, a crispy fried topper and creamy garlic mayo, finished with a jalapeño on top.',
             photo: stock('juicy-joe'), photoCredit: 'Stand-in photo · Pexels', tags: ['Beef'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
           },
           {
-            id: 'premium-zingoo', name: 'Premium Zingoo', alias: 'The made man', price: 570, featured: true, heat: 2,
+            id: 'premium-zingoo', name: 'Premium Zingoo', alias: 'The made man', price: 570, featured: true, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Crispy zinger fillet, cheese, lettuce and spicy mayo.',
             photo: stock('premium-zingoo'), photoCredit: 'Stand-in photo · Pexels', tags: ['Chicken'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
           },
           {
-            id: 'chota-don', name: 'Chota Don', alias: 'The little boss', price: 400, heat: 0,
+            id: 'chota-don', name: 'Chota Don', alias: 'The little boss', price: 400, heat: 0, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'The Don’s junior: a single beef patty, cheese and house sauce.',
             photo: stock('chota-don'), photoCredit: 'Stand-in photo · Pexels', tags: ['Beef', 'Value'],
             verify: 'Description is a placeholder. Confirm the recipe. Photo is a stock stand-in: replace with theirs',
@@ -185,8 +209,8 @@ const config: ClientConfig = {
         name: 'Chicken',
         layout: 'list',
         items: [
-          { id: 'chicken-wings', name: 'Chicken Wings', price: 350 },
-          { id: 'chicken-nuggets', name: 'Chicken Nuggets', desc: 'With regular fries', price: 450 },
+          { id: 'chicken-wings', name: 'Chicken Wings', price: 350, groups: ['sauces', 'drink'] },
+          { id: 'chicken-nuggets', name: 'Chicken Nuggets', desc: 'With regular fries', price: 450, groups: ['sauces', 'drink'] },
         ],
       },
       {
@@ -194,12 +218,12 @@ const config: ClientConfig = {
         name: 'Fries',
         layout: 'list',
         items: [
-          { id: 'regular-fries', name: 'Regular Fries', price: 199 },
-          { id: 'large-fries', name: 'Large Fries', price: 380 },
-          { id: 'smokey-fries', name: 'Smokey Fries', price: 420 },
-          { id: 'garlic-mayo-fries', name: 'Garlic Mayo Fries', price: 420 },
-          { id: 'dynamite-fries', name: 'Dynamite Fries', price: 420, heat: 2 },
-          { id: 'dons-loaded-fries', name: "Don's Loaded Fries", price: 499, tags: ['Loaded'] },
+          { id: 'regular-fries', name: 'Regular Fries', price: 199, groups: ['sauces', 'drink'] },
+          { id: 'large-fries', name: 'Large Fries', price: 380, groups: ['sauces', 'drink'] },
+          { id: 'smokey-fries', name: 'Smokey Fries', price: 420, groups: ['sauces', 'drink'] },
+          { id: 'garlic-mayo-fries', name: 'Garlic Mayo Fries', price: 420, groups: ['sauces', 'drink'] },
+          { id: 'dynamite-fries', name: 'Dynamite Fries', price: 420, groups: ['sauces', 'drink'], heat: 2 },
+          { id: 'dons-loaded-fries', name: "Don's Loaded Fries", price: 499, groups: ['sauces', 'drink'], tags: ['Loaded'] },
         ],
       },
       {
@@ -208,17 +232,19 @@ const config: ClientConfig = {
         blurb: 'Siders',
         layout: 'list',
         items: [
-          { id: 'jalapeno-cheese-balls', name: 'Jalapeño Cheese Balls', price: 399, photo: photo('jalapeno-cheese-balls'), heat: 1 },
-          { id: 'chicken-tender-shots', name: 'Chicken Tender Shots', price: 399 },
-          { id: 'nuggets-fries-6', name: 'Nuggets & Fries (6 pc)', price: 450 },
-          { id: 'nuggets-fries-12', name: 'Nuggets & Fries (12 pc)', price: 699 },
-          { id: 'onion-rings', name: 'Onion Rings', price: 299 },
+          { id: 'jalapeno-cheese-balls', name: 'Jalapeño Cheese Balls', price: 399, groups: ['sauces', 'drink'], photo: photo('jalapeno-cheese-balls'), heat: 1 },
+          { id: 'chicken-tender-shots', name: 'Chicken Tender Shots', price: 399, groups: ['sauces', 'drink'] },
+          { id: 'nuggets-fries-6', name: 'Nuggets & Fries (6 pc)', price: 450, groups: ['sauces', 'drink'] },
+          { id: 'nuggets-fries-12', name: 'Nuggets & Fries (12 pc)', price: 699, groups: ['sauces', 'drink'] },
+          { id: 'onion-rings', name: 'Onion Rings', price: 299, groups: ['sauces', 'drink'] },
         ],
       },
       {
         id: 'extras',
         name: 'Extras',
         layout: 'list',
+        // extras are now added to each burger (option groups above); kept for the admin
+        hidden: true,
         items: [
           { id: 'extra-patty', name: 'Beef / Chicken Patty', price: 299 },
           { id: 'extra-cheese', name: 'Cheese Slice', price: 70 },
@@ -254,6 +280,60 @@ const config: ClientConfig = {
     phone: '053-3520525',
     tel: '+92533520525',
     note: 'Takeaway and delivery orders by phone',
+  },
+
+  // Online ordering + admin (/admin/). Everything here is a starting point the owner edits in the admin.
+  // backend 'demo' keeps orders in the browser for pitching; see docs/GO-LIVE.md for real orders.
+  shop: {
+    backend: { kind: 'demo' },
+    demoPin: '1234',
+    store: {
+      status: 'open',
+      // the demo takes orders around the clock; switch on in Admin → Settings to follow the hours below
+      useHours: false,
+      timezone: 'Asia/Karachi',
+      orderTypes: { delivery: true, pickup: true },
+      prepMins: 20,
+      busyExtraMins: 15,
+      // areas, fees and minimums are placeholders: confirm with the owner (research.md)
+      zones: [
+        { id: 'gt-road', name: 'GT Road & Servis Colony', fee: 100, minOrder: 500, etaMins: 15 },
+        { id: 'kutchery', name: 'Kutchery Chowk & Rehman Shaheed Road', fee: 150, minOrder: 700, etaMins: 20 },
+        { id: 'model-town', name: 'Model Town', fee: 150, minOrder: 700, etaMins: 20 },
+        { id: 'shadman', name: 'Shadman Colony', fee: 150, minOrder: 700, etaMins: 20 },
+        { id: 'bhimber-road', name: 'Bhimber Road', fee: 200, minOrder: 900, etaMins: 25 },
+        { id: 'jalalpur-road', name: 'Jalalpur Jattan Road', fee: 200, minOrder: 1000, etaMins: 30 },
+        { id: 'uog', name: 'University of Gujrat (Hafiz Hayat)', fee: 250, minOrder: 1000, etaMins: 35 },
+      ],
+      freeDeliveryOver: 3000,
+      tax: { label: 'GST', rate: 0, inclusive: true },
+      payments: {
+        cod: true,
+        wallet: true,
+        // demo accounts: the owner puts the real numbers and QR codes in Admin → Settings
+        accounts: [
+          { id: 'jazzcash', provider: 'JazzCash', title: 'Don of Burgers (demo)', number: '0000 0000000' },
+          { id: 'easypaisa', provider: 'Easypaisa', title: 'Don of Burgers (demo)', number: '0000 0000000' },
+        ],
+        walletTimeoutMins: 30,
+      },
+      // empty until the owner gives a WhatsApp number (no link is shown without one)
+      whatsapp: '',
+    },
+    content: {
+      upsell: ['soft-drink', 'regular-fries', 'jalapeno-cheese-balls'],
+      announcement: 'Cash on delivery across Gujrat · JazzCash and Easypaisa accepted',
+      banners: [
+        { id: 'godfather', title: 'The Godfather', sub: 'Double beef, double cheese, a crispy onion ring. The boss of the family.', image: stock('the-godfather'), itemId: 'the-godfather', cta: 'Order the boss', active: true },
+        { id: 'build', title: 'Make your own Don', sub: 'Stack patties, cheese and sauces on a Chota Don.', image: stock('chota-don'), itemId: 'chota-don', cta: 'Start building', active: true },
+        { id: 'late', title: 'Open till 12:30 AM', sub: 'Late-night cravings, delivered across Gujrat.', image: stock('don-montana'), active: true },
+      ],
+    },
+    private: {
+      blockedPhones: [],
+      coupons: [{ code: 'DON10', kind: 'percent', value: 10, minSubtotal: 1500, cap: 300, active: true, maxUses: 0, used: 0 }],
+      riders: ['Rider 1', 'Rider 2'],
+    },
   },
 
   reviews: {

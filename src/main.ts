@@ -7,6 +7,12 @@ import { setupSmoothScroll, setupScrollScenes, introReveal, reducedMotion } from
 import { setupOrdering, setupTabs, setupViewer } from './menu';
 import { builderMarkup, setupBuilder } from './builder';
 import { setupShowcase } from './showcase';
+import { getBackend } from './shop/backend';
+import { seedFromConfig } from './shop/seed';
+import { lineKey, priceLine } from './shop/pricing';
+import type { ShopData } from './shop/types';
+import { dealsMarkup, setupShopfront } from './order/ui';
+import './order/order.css';
 
 async function boot() {
   // A client without rendered frames yet falls back to photos.
@@ -24,6 +30,23 @@ async function boot() {
 
   const fontsReady = tokens.loadFonts().then(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]));
 
+  // Online ordering: the menu, posters and settings come from the backend (edited in /admin/)
+  let shop: ShopData | null = null;
+  const be = cfg.shop ? await getBackend(cfg) : null;
+  if (be) {
+    shop = await be.loadShop().catch((e) => {
+      console.warn('Using the built-in menu:', e);
+      const s = seedFromConfig(cfg);
+      return { catalog: s.catalog, content: s.content, store: s.store };
+    });
+    cfg.menu.groups = shop.catalog.groups;
+    cfg.menu.categories = shop.catalog.categories
+      .filter((c) => !c.hidden)
+      .map((c) => ({ ...c, items: c.items.filter((i) => !i.hidden) }))
+      .filter((c) => c.items.length);
+  }
+  const catalog = shop?.catalog ?? { categories: cfg.menu.categories, groups: cfg.menu.groups ?? [] };
+
   const has = (id: (typeof cfg.sections)[number]) => cfg.sections.includes(id);
   const app = document.getElementById('app')!;
   app.innerHTML = [
@@ -33,12 +56,12 @@ async function boot() {
     has('anatomy') ? R.anatomy(cfg) : '',
     has('signatures') ? R.signatures(cfg) : '',
     has('showcase') ? R.showcase(cfg) : '',
-    has('menu') ? R.menu(cfg, builderMarkup(cfg)) : '',
+    has('menu') ? R.menu(cfg, builderMarkup(cfg, catalog), shop ? dealsMarkup(cfg, shop) : '') : '',
     has('reviews') ? R.reviews(cfg) : '',
     has('visit') ? R.visit(cfg) : '',
     '</main>',
     R.footer(cfg),
-    R.tray(cfg),
+    shop ? '' : R.tray(cfg),
     R.viewer(),
   ].join('');
 
@@ -49,9 +72,20 @@ async function boot() {
 
   setupSmoothScroll();
   setupTabs();
-  const { add, addCustom } = setupOrdering(cfg);
-  setupViewer(cfg, add);
-  setupBuilder(cfg, addCustom);
+  if (be && shop) {
+    const front = setupShopfront(cfg, be, shop);
+    setupViewer(cfg, (id, from) => front.openItem(id, from));
+    setupBuilder(cfg, catalog, front.addLine);
+  } else {
+    // no online ordering: the simple "call it in" tray
+    const { add, addCustom } = setupOrdering(cfg);
+    setupViewer(cfg, add);
+    setupBuilder(cfg, catalog, (itemId, qty, opts, note, from) => {
+      const l = priceLine(catalog, { key: lineKey(itemId, opts, note), itemId, qty, opts, note });
+      const extras = l.mods.map((m) => (m.qty > 1 ? `${m.qty}× ${m.name}` : m.name)).join(', ');
+      addCustom({ id: `custom-${l.key}`, name: extras ? `${l.name} + ${extras}` : l.name, price: l.unit }, from);
+    });
+  }
   setupShowcase(cfg);
 
   await Promise.all([fontsReady, firstFrames, new Promise((r) => setTimeout(r, reducedMotion ? 0 : 700))]);
