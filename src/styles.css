@@ -72,6 +72,7 @@ body.is-loading #app { visibility: hidden; }
   color: var(--primary); margin: 0 0 14px; display: flex; align-items: center; gap: 12px;
 }
 .kicker::before { content: ''; width: 28px; height: 2px; background: currentColor; }
+h1, h2, h3, h4 { text-wrap: balance; } /* no lone last words in headings */
 .h2 {
   font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 5.2vw, 4.4rem);
   line-height: 1; letter-spacing: -.01em; margin: 0 0 18px;
