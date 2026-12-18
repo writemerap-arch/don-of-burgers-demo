@@ -64,7 +64,9 @@ function setupGenericScenes() {
         if (!self.isActive) return;
         document.querySelectorAll('[data-tab]').forEach((t) => t.classList.toggle('is-active', (t as HTMLElement).dataset.tab === cat.dataset.cat));
         const active = document.querySelector('.tab.is-active') as HTMLElement | null;
-        active?.parentElement?.scrollTo({ left: active.offsetLeft - 16, behavior: 'smooth' });
+        // measure against the scroller itself: offsetLeft is relative to a positioned ancestor and left the chip cut off
+        const row = active?.parentElement;
+        if (active && row) row.scrollTo({ left: row.scrollLeft + active.getBoundingClientRect().left - row.getBoundingClientRect().left - 16, behavior: 'smooth' });
       },
     });
   });

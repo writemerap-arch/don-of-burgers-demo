@@ -33,25 +33,30 @@ export function builderMarkup(cfg: ClientConfig, catalog: Catalog) {
       <div class="builder__base"><b>${esc(item.name)}</b><span>${esc(item.desc ?? '')}</span><em>${money(cfg, item.price)}</em></div>
       ${groups
         .map(
-          (g) => `<p class="builder__group"><b>${esc(g.name)}</b><small>${esc(groupHint(g))}</small></p>
-      <ul class="builder__opts">
+          (g) => `<fieldset class="builder__grp" data-grp="${g.id}">
+        <legend class="builder__group"><b>${esc(g.name)}</b><small data-grp-hint="${g.id}">${esc(groupHint(g))}</small></legend>
+        <ul class="builder__opts">
         ${g.options
           .filter((o) => !o.soldOut)
           .map((o) => {
             const k = optKey(g.id, o.id);
-            return `<li data-opt="${k}">
-            <span class="builder__opt"><b>${esc(o.name)}</b><small>+ ${money(cfg, o.price)}</small></span>
-            <span class="qty"><button data-opt-dec="${k}" aria-label="Remove ${esc(o.name)}">−</button><b data-opt-n="${k}">0</b><button data-opt-inc="${k}" aria-label="Add ${esc(o.name)}">+</button></span>
+            return `<li class="bopt${(o.max ?? 1) > 1 ? ' bopt--multi' : ''}" data-opt="${k}">
+            <button type="button" class="bopt__add" data-opt-inc="${k}" aria-label="Add ${esc(o.name)}, ${esc(money(cfg, o.price))}">
+              <span class="bopt__name">${esc(o.name)}</span><span class="bopt__price">+ ${money(cfg, o.price)}</span>
+              <b class="bopt__n" data-opt-n="${k}" aria-hidden="true">0</b>
+            </button>
+            ${(o.max ?? 1) > 1 ? `<button type="button" class="bopt__minus" data-opt-dec="${k}" aria-label="Remove one ${esc(o.name)}">−</button>` : ''}
           </li>`;
           })
           .join('')}
-      </ul>`,
+        </ul>
+      </fieldset>`,
         )
         .join('')}
       <div class="builder__foot">
-        <div class="builder__total"><small>Your Don</small><b data-builder-total>${money(cfg, item.price)}</b></div>
-        <button class="btn btn--ghost btn--sm" data-builder-reset>Reset</button>
-        <button class="btn btn--solid btn--sm" data-builder-add>Add to order</button>
+        <div class="builder__total"><small data-builder-summary>${esc(item.name)}</small><b data-builder-total>${money(cfg, item.price)}</b></div>
+        <button type="button" class="btn btn--ghost btn--sm" data-builder-reset hidden>Reset</button>
+        <button type="button" class="btn btn--solid btn--sm" data-builder-add>Add to order</button>
       </div>
     </div>
   </div>`;
@@ -81,9 +86,22 @@ export function setupBuilder(
     const r = checkSelection(catalog, item, sel);
     root.querySelectorAll<HTMLElement>('[data-opt]').forEach((li) => {
       const k = li.dataset.opt!;
-      li.classList.toggle('is-on', (sel[k] ?? 0) > 0);
-      (li.querySelector('[data-opt-n]') as HTMLElement).textContent = String(sel[k] ?? 0);
+      const n = sel[k] ?? 0;
+      li.classList.toggle('is-on', n > 0);
+      (li.querySelector('[data-opt-n]') as HTMLElement).textContent = n > 1 ? `×${n}` : '✓';
+      li.querySelector('.bopt__add')!.setAttribute('aria-pressed', String(n > 0));
     });
+    // live "2 of 3" per group, and full groups dim the options you can't add any more
+    for (const g of groups) {
+      const n = g.options.reduce((a, o) => a + (sel[optKey(g.id, o.id)] ?? 0), 0);
+      const hint = root.querySelector(`[data-grp-hint="${g.id}"]`) as HTMLElement;
+      hint.textContent = n ? `${n} of ${g.max} chosen` : groupHint(g);
+      hint.classList.toggle('is-on', n > 0);
+      root.querySelector(`[data-grp="${g.id}"]`)!.classList.toggle('is-full', n >= g.max);
+    }
+    const extras = r.mods.reduce((a, m) => a + m.qty, 0);
+    (root.querySelector('[data-builder-summary]') as HTMLElement).textContent = extras ? `+ ${extras} extra${extras > 1 ? 's' : ''}` : item.name;
+    (root.querySelector('[data-builder-reset]') as HTMLElement).hidden = !extras;
     linesEl.innerHTML = [line('base', 1, item.name, item.price), ...r.mods.map((m) => line(optKey(m.group, m.id), m.qty, m.name, m.price * m.qty))].join('');
     const t = money(cfg, item.price + r.extra);
     totalEl.textContent = t;
@@ -104,6 +122,11 @@ export function setupBuilder(
       const [gid, oid] = inc.split(':');
       const g = groups.find((x) => x.id === gid)!;
       const o = g.options.find((x) => x.id === oid)!;
+      // pick-once options (a sauce) toggle like chips; stackable ones (patties) add one per tap
+      if ((o.max ?? 1) === 1 && sel[inc]) {
+        delete sel[inc];
+        return update(inc);
+      }
       const inGroup = g.options.reduce((a, x) => a + (sel[optKey(g.id, x.id)] ?? 0), 0);
       if ((sel[inc] ?? 0) >= (o.max ?? 1) || inGroup >= g.max) return shake(t.closest('li'));
       sel[inc] = (sel[inc] ?? 0) + 1;
@@ -119,6 +142,9 @@ export function setupBuilder(
       const r = checkSelection(catalog, item, sel);
       if (r.errors.length) return shake(t);
       addLine(item.id, 1, sel, '', t.closest('[data-builder-add]')!);
+      // start fresh for the next one; the "Added" toast has Undo if that was a slip
+      sel = {};
+      update();
     }
   });
 
