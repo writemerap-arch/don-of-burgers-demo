@@ -3,3 +3,4 @@ dist
 .DS_Store
 # photo-to-3d helper image, for tracing layer cuts
 *-grid.jpg
+__pycache__/
