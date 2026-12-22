@@ -1,4 +1,6 @@
-# Stand-in photos
+# Stand-in photos (no longer used on the site)
+
+The burger cards now use 3D renders (`assets/film`, made by `scripts/burger-film`). These files are kept only as a fallback.
 
 These are free stock photos standing in until the restaurant supplies (or you shoot) photos of their own burgers.
 They are not Don of Burgers' food. Each card shows a small "Stand-in photo" label, and `?review` mode outlines them.

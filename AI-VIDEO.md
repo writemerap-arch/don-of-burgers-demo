@@ -1,7 +1,7 @@
 # Making a client's scroll video
 
 The hero and the "Every Don has a code" turntable are driven by a short video, cut into frames that play forward and backward as you scroll.
-Don of Burgers currently uses a **stand-in stock clip** (Ron Lach on Pexels). It's credited on the page and flagged in `?review` mode.
+Don of Burgers currently uses **3D renders made in code** (README → Coded burger films), labelled as renders on the page. Real footage beats them: swap it in when the owner films a clip.
 Replace it with the client's own burger before the demo goes in front of them.
 
 You need **one 5–15 second vertical clip of their signature burger, turning slowly on a dark background.** There are two ways to get it.
