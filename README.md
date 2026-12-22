@@ -4,6 +4,7 @@ One codebase, many restaurant demos. Each prospect is a folder in `clients/` hol
 The shared template turns it into a scroll-animated site with the client's colours, fonts, menu, ordering tray and map:
 
 - **Scroll video**: the hero and the "anatomy" turntable scrub through a real video of the burger as you scroll (Apple-style image sequence)
+- **Coded films** (Don of Burgers): each burger is modelled in code from its poster and ray-traced in Blender, then used for the hero loop, the scroll film, the 3D section and a looping clip on every burger card
 - **Photography**: menu cards, "evidence" polaroids and a full-size close-up viewer, plus a build-your-own with a printed order ticket
 
 ```
@@ -111,6 +112,31 @@ A tall section that plays a short film as visitors scroll: the item turns in, co
 4. **Add it to the config:** import `item.json`, `item-color.webp` and `item-depth.png` (see `clients/don-of-burgers/config.ts`), then fill `showcase: { item, relief: { color, depth, meta }, layers, kicker, title, sub?, credit? }` with one `{ title, note }` per layer, top first, and add `'showcase'` to `sections`. The item's menu card gets a "3D" button that jumps to the section.
 
 If the photo isn't the restaurant's own, check its licence allows commercial use, fill `credit`, and list it in `assets/3d/CREDITS.md`.
+
+## Coded burger films (no camera, no AI video tool)
+
+`scripts/burger-film/` builds burgers out of code and renders them with Blender's free ray tracer:
+
+- `food.py`: the ingredients (bun, beef, zinger fillet, cheese, sauces, lettuce, onion ring, jalapeños, mushrooms, nachos)
+- `recipes.py`: each menu item as a stack of ingredients, bottom to top. **Add a new burger here**
+- `film.py`: the set, lights, camera and shots
+- `render-all.sh`, then `encode.py`: render everything (2–3 hours on 4 cores, safe to stop and re-run) and write the site's files
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install bpy scipy pillow
+```
+
+```bash
+PY=.venv/bin/python OUT=/tmp/burger-film scripts/burger-film/render-all.sh
+```
+
+```bash
+.venv/bin/python scripts/burger-film/encode.py /tmp/burger-film clients/don-of-burgers/assets
+```
+
+In the config, `films` puts a clip on a menu card, `sequence.hero` is the hero loop, and `sequence.build: true` makes the scroll film build
+the burger with labels timed by each callout's `at`. If the owner uploads their own photo in the admin, it replaces that burger's clip.
+These are renders, not footage: keep the "3D render" labels until you have the restaurant's own photos and clips.
 
 ## Before you send a demo
 

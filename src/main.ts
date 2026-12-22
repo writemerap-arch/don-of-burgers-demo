@@ -3,6 +3,7 @@ import './styles.css';
 import { applyTheme } from './themes';
 import * as R from './sections/render';
 import { FrameSequence } from './sequence';
+import { setupFilms } from './films';
 import { setupSmoothScroll, setupScrollScenes, introReveal, reducedMotion } from './motion';
 import { setupOrdering, setupTabs, setupViewer } from './menu';
 import { builderMarkup, setupBuilder } from './builder';
@@ -87,6 +88,7 @@ async function boot() {
     });
   }
   setupShowcase(cfg);
+  setupFilms();
 
   await Promise.all([fontsReady, firstFrames, new Promise((r) => setTimeout(r, reducedMotion ? 0 : 700))]);
   setupScrollScenes(cfg, seq);

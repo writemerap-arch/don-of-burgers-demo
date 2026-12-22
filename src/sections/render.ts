@@ -1,3 +1,4 @@
+import { filmOf, filmTag } from '../films';
 import type { ClientConfig, MenuItem, MenuCategory } from '../types';
 
 export const esc = (s: string) =>
@@ -56,9 +57,11 @@ export function hero(cfg: ClientConfig) {
       </div>`
         : ''
     }
-    <div class="hero__reel" aria-hidden="true">
+    <div class="hero__reel${cfg.sequence?.hero ? ' hero__reel--film' : ''}" aria-hidden="true">
       ${
-        cfg.sequence
+        cfg.sequence?.hero
+          ? filmTag(cfg.sequence.hero, 'film--hero', true)
+          : cfg.sequence
           ? `<canvas data-reel="hero"></canvas>`
           : (() => {
               const it = findItem(cfg, h.burger);
@@ -83,7 +86,7 @@ export function hero(cfg: ClientConfig) {
 export function anatomy(cfg: ClientConfig) {
   const a = cfg.anatomy;
   return `
-  <section class="anatomy" id="anatomy">
+  <section class="anatomy${cfg.sequence?.build ? ' anatomy--build' : ''}" id="anatomy">
     <div class="anatomy__pin">
       <div class="wrap anatomy__head">
         <p class="kicker">${esc(a.kicker)}</p>
@@ -227,8 +230,9 @@ const price = (cfg: ClientConfig, it: MenuItem) => `${money(cfg, it.price)}${it.
 const inCart = (it: MenuItem) => `<span class="incart" data-incart="${it.id}" hidden></span>`;
 
 function card(cfg: ClientConfig, it: MenuItem, n: number) {
+  const film = filmOf(cfg, it);
   const media = it.photo
-    ? `<img src="${it.photo}" alt="${esc(it.name)}" loading="lazy">`
+    ? `<img src="${it.photo}" alt="${esc(it.name)}" loading="lazy">${film ? filmTag(film) : ''}`
     : `<div class="card__ph">${esc(initials(it.name))}</div>`;
   return `
   <article class="card${it.featured ? ' card--featured' : ''}${it.soldOut ? ' is-soldout' : ''}" data-id="${it.id}"${verify(it.verify)}>

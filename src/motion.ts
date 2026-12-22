@@ -88,6 +88,8 @@ function setupStoryScenes(cfg: ClientConfig, seq: FrameSequence | null) {
 
   // Hero: the burger starts turning as you scroll away from the headline.
   const heroCanvas = document.querySelector<HTMLCanvasElement>('[data-reel="hero"]');
+  if (hero && cfg.sequence?.hero && !reducedMotion)
+    gsap.to('.hero__reel', { yPercent: 10, scale: 1.05, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
   if (seq && hero && heroCanvas) {
     const reel = new SequenceCanvas(heroCanvas, seq, { fit: 'cover', anchorY: 0.62, range: [0, heroShare] });
     reel.draw(0, true);
@@ -100,26 +102,33 @@ function setupStoryScenes(cfg: ClientConfig, seq: FrameSequence | null) {
   const anatCanvas = document.querySelector<HTMLCanvasElement>('[data-reel="anatomy"]');
   if (anatomy) {
     const callouts = gsap.utils.toArray<HTMLElement>('.callout');
-    const reel = seq && anatCanvas ? new SequenceCanvas(anatCanvas, seq, { fit: 'contain', anchorY: 0.5, range: [heroShare, 1], anchorX: 1, feather: [0.42, 0, 0.14, 0.16] }) : null;
+    const build = !!cfg.sequence?.build;
+    const small = window.matchMedia('(max-width: 899px)').matches;
+    const buildOpts = { fit: 'contain' as const, range: [0, 1] as [number, number], ...(small ? { anchorY: 0.5, scale: 1.15 } : { anchorY: 0.5, anchorX: 1.35 }) };
+    const reel = seq && anatCanvas ? new SequenceCanvas(anatCanvas, seq, build ? buildOpts : { fit: 'contain', anchorY: 0.5, range: [heroShare, 1], anchorX: 1, feather: [0.42, 0, 0.14, 0.16] }) : null;
     reel?.draw(0, true);
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: anatomy,
         start: 'top top',
-        end: '+=260%',
+        end: build ? '+=340%' : '+=260%',
         pin: '.anatomy__pin',
         scrub: 0.6,
         onUpdate: (self) => reel?.draw(self.progress),
       },
     });
-    tl.fromTo('.anatomy__frame', { scale: 0.88, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.15, ease: 'power2.out' }, 0);
+    tl.fromTo('.anatomy__frame', { scale: build ? 0.96 : 0.88, opacity: 0.4 }, { scale: 1, opacity: 1, duration: build ? 0.05 : 0.15, ease: 'power2.out' }, 0);
     const slot = 0.8 / Math.max(callouts.length, 1);
     callouts.forEach((el, i) => {
-      const at = 0.12 + i * slot;
-      tl.fromTo(el, { opacity: 0, x: el.classList.contains('callout--left') ? 24 : -24 }, { opacity: 1, x: 0, duration: slot * 0.35 }, at);
-      tl.fromTo(el.querySelector('.callout__line'), { scaleX: 0 }, { scaleX: 1, duration: slot * 0.35 }, at);
+      const at = build ? cfg.anatomy.callouts[i].at ?? 0.12 + i * slot : 0.12 + i * slot;
+      const quick = build ? 0.04 : slot * 0.35;
+      tl.fromTo(el, { opacity: 0, x: el.classList.contains('callout--left') ? 24 : -24 }, { opacity: 1, x: 0, duration: quick }, at);
+      // phones have no room beside the burger: one label at a time, under it
+      if (build && small && i) tl.to(callouts[i - 1], { opacity: 0, duration: 0.02 }, at - 0.02);
+      tl.fromTo(el.querySelector('.callout__line'), { scaleX: 0 }, { scaleX: 1, duration: quick }, at);
     });
-    tl.to({}, { duration: 0.08 });
+    if (build) tl.set({}, {}, 1); // the timeline and the frames share one 0–1 scale
+    else tl.to({}, { duration: 0.08 });
   }
 
   // Family: dossiers + evidence photos change as you scroll.

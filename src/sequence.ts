@@ -114,6 +114,9 @@ export class SequenceCanvas {
     const ax = typeof this.opts.anchorX === 'function' ? this.opts.anchorX() : this.opts.anchorX ?? 0.5;
     const dx = (w - dw) * ax;
     const dy = (h - dh) * (this.opts.anchorY ?? 0.5);
+    // where the picture sits inside the canvas, so labels can point at parts of it
+    this.canvas.parentElement?.style.setProperty('--dy', `${dy / dpr}px`);
+    this.canvas.parentElement?.style.setProperty('--dh', `${dh / dpr}px`);
     const ctx = this.ctx;
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, w, h);

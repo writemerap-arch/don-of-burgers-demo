@@ -10,13 +10,14 @@ import mascot from './assets/mascot.svg?raw';
 
 const photos = import.meta.glob('./assets/photos/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const photo = (name: string) => photos[`./assets/photos/${name}.jpg`];
-// Stand-in stock photos (see assets/stock/CREDITS.md) until the restaurant supplies their own
-const stocks = import.meta.glob('./assets/stock/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const stock = (name: string) => stocks[`./assets/stock/${name}.webp`];
+// 3D renders of each burger, modelled from their 2019 posters or the menu description (scripts/burger-film)
+const renders = import.meta.glob('./assets/film/*.{webp,webm,mp4}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const render = (name: string) => renders[`./assets/film/${name}.webp`];
+const film = (name: string) => ({ webm: renders[`./assets/film/${name}.webm`], mp4: renders[`./assets/film/${name}.mp4`], photo: render(name) });
 import godfatherRelief from './assets/3d/godfather.json';
 import godfatherColor from './assets/3d/godfather-color.webp';
 import godfatherDepth from './assets/3d/godfather-depth.png';
-// Scroll video frames, made with: npm run frames -- don-of-burgers <video.mp4>
+// Scroll film: the Godfather building itself, layer by layer (scripts/burger-film)
 const frames = (size: 'desktop' | 'mobile') =>
   Object.entries(import.meta.glob('./assets/sequence/*/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)
     .filter(([k]) => k.includes(`/${size}/`))
@@ -40,28 +41,31 @@ const config: ClientConfig = {
   sections: ['hero', 'anatomy', 'signatures', 'showcase', 'menu', 'reviews', 'visit'],
   showcase: {
     item: 'the-godfather',
-    // built from one photo with scripts/photo-to-3d.py (README → 3D showcase)
+    // exported from the same 3D model as the films (scripts/burger-film/film.py relief)
     relief: { color: godfatherColor, depth: godfatherDepth, meta: godfatherRelief },
     layers: [
-      { title: 'Brioche crown', note: 'Toasted, soft, glazed gold' },
-      { title: 'Crispy onion ring', note: 'Fried to a crunch' },
-      { title: 'Double cheese', note: 'Melted right over the beef' },
-      { title: 'Double beef', note: 'Two seared patties' },
-      { title: 'House sauce & heel', note: 'Toasted to hold it all' },
+      { title: 'Golden bun', note: 'Toasted, soft, glazed' },
+      { title: 'Nachos, cheese, beef', note: 'The crunch on top' },
+      { title: 'Lettuce & onion ring', note: 'Fried crisp, stacked fresh' },
+      { title: 'Cheese & beef', note: 'The second patty' },
+      { title: 'Tomato, sauce & bun', note: 'Toasted to hold it all' },
     ],
     kicker: 'Exhibit B · In 3D',
     title: 'Take the Boss apart',
     sub: 'Scroll and it comes apart, layer by layer. Drag it to turn it around.',
-    credit: { text: '3D built from a stand-in photo · Pexels', url: 'https://www.pexels.com/photo/burger-with-stir-fried-rolls-17313799/' },
-    verify: 'Built from a stand-in photo, not their burger. Photograph their Godfather and rebuild it (README → 3D showcase)',
+    verify: 'A 3D render based on their Godfather poster. Check the layers and their order with the owner',
   },
   sequence: {
     desktop: frames('desktop'),
     mobile: frames('mobile'),
-    heroShare: 0.16,
-    credit: 'Stand-in footage: Ron Lach / Pexels',
-    verify: 'Stand-in stock clip. Replace with their own burger (see AI-VIDEO.md) and remove this credit',
+    hero: film('hero'),
+    build: true,
+    credit: '3D render, built from the menu recipe',
+    verify: 'A 3D render based on their Godfather poster, not footage. Replace with a real clip when the owner films one (AI-VIDEO.md)',
   },
+  films: Object.fromEntries(
+    ['the-godfather', 'don-of-zingoo', 'the-django', 'smokey-brando', 'don-montana', 'don-carlo', 'juicy-joe', 'premium-zingoo', 'chota-don'].map((id) => [id, film(id)]),
+  ),
 
   hero: {
     eyebrow: 'Don of Burgers · Gujrat',
@@ -78,13 +82,15 @@ const config: ClientConfig = {
   anatomy: {
     kicker: 'Exhibit A',
     title: 'Every Don has a code',
-    sub: 'Scroll to turn it. Glossy brioche, real cheddar, seared beef. No shortcuts, no excuses.',
+    sub: 'Scroll to build The Godfather, one layer at a time. No shortcuts, no excuses.',
+    // y = height on the finished burger, at = scroll position where that layer lands (both printed by film.py)
     callouts: [
-      { y: 0.2, side: 'left', title: 'Sesame brioche', note: 'Egg-washed, toasted, glossy' },
-      { y: 0.42, side: 'left', title: 'Baked soft', note: 'Holds together to the last bite' },
-      { y: 0.6, side: 'left', title: 'Melted cheddar', note: 'Draped while it’s hot' },
-      { y: 0.73, side: 'left', title: 'Seared beef', note: 'Juicy middle, crusted edge' },
-      { y: 0.86, side: 'left', title: 'Toasted heel', note: 'Holds the sauce, holds the line' },
+      { y: 0.83, at: 0.09, side: 'left', title: 'Bun & house sauce', note: 'Toasted, sauced, lettuce on top' },
+      { y: 0.71, at: 0.26, side: 'left', title: 'Tomato, then beef', note: 'The first of two patties' },
+      { y: 0.615, at: 0.43, side: 'left', title: 'Crispy onion ring', note: 'Right through the middle' },
+      { y: 0.515, at: 0.685, side: 'left', title: 'Double beef, double cheese', note: 'Because he’s the boss' },
+      { y: 0.435, at: 0.77, side: 'left', title: 'Nacho crunch', note: 'The bit you hear' },
+      { y: 0.32, at: 0.86, side: 'left', title: 'Golden bun', note: 'Seals the deal' },
     ],
   },
 
@@ -151,56 +157,56 @@ const config: ClientConfig = {
           {
             id: 'the-godfather', name: 'The Godfather', alias: 'The boss of the family', price: 850, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Double beef patties, double cheese, crispy onion ring, nacho crunch, lettuce, tomato and house cheese sauce.',
-            photo: stock('the-godfather'), photoCredit: 'Stand-in photo · Pexels', tags: ['Best seller', 'Beef'],
-            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
+            photo: render('the-godfather'), photoCredit: '3D render', tags: ['Best seller', 'Beef'],
+            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
             id: 'don-of-zingoo', name: 'Don of Zingoo', alias: 'The heavyweight', price: 850, featured: true, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Two crispy zinger fillets stacked with cheese, jalapeños, lettuce and spicy mayo.',
-            photo: stock('don-of-zingoo'), photoCredit: 'Stand-in photo · Pexels', tags: ['Chicken', 'Double'],
-            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
+            photo: render('don-of-zingoo'), photoCredit: '3D render', tags: ['Chicken', 'Double'],
+            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
             id: 'the-django', name: 'The Django', alias: 'Unchained', price: 1099, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'The biggest order on the books: crispy chicken, double cheese, onion ring, jalapeños and smokey BBQ sauce.',
-            photo: stock('the-django'), photoCredit: 'Stand-in photo · Pexels', tags: ['Chicken', 'XL'],
-            verify: 'No photo or description found online; one directory lists it as chicken. Get the recipe and a photo. Photo is a stock stand-in: replace with theirs',
+            photo: render('the-django'), photoCredit: '3D render', tags: ['Chicken', 'XL'],
+            verify: 'No photo or description found online; one directory lists it as chicken. Get the recipe and a photo. Photo and video are 3D renders: replace with real ones',
           },
           {
             id: 'smokey-brando', name: 'Smokey Brando', alias: 'Makes you an offer', price: 650, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, cheese, fresh tomato and a crispy onion ring, finished with smokey BBQ sauce.',
-            photo: stock('smokey-brando'), photoCredit: 'Stand-in photo · Pexels', tags: ['Beef', 'Smokey'],
-            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
+            photo: render('smokey-brando'), photoCredit: '3D render', tags: ['Beef', 'Smokey'],
+            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
             id: 'don-montana', name: 'Don Montana', alias: 'Say hello to my little jalapeño', price: 650, featured: true, heat: 3, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty and cheese under a pile of jalapeños, with garlic mayo and a BBQ drizzle.',
-            photo: stock('don-montana'), photoCredit: 'Stand-in photo · Unsplash', tags: ['Beef', 'Hot'],
-            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
+            photo: render('don-montana'), photoCredit: '3D render', tags: ['Beef', 'Hot'],
+            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
             id: 'don-carlo', name: 'Don Carlo', alias: 'The smooth operator', price: 699, heat: 0, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, melted cheese, sautéed mushrooms and Italian cheese sauce.',
-            photo: stock('don-carlo'), photoCredit: 'Stand-in photo · Pexels', tags: ['Beef', 'Mushroom'],
-            verify: 'Description is a placeholder (no details online). Get the real recipe and a photo. Photo is a stock stand-in: replace with theirs',
+            photo: render('don-carlo'), photoCredit: '3D render', tags: ['Beef', 'Mushroom'],
+            verify: 'Description is a placeholder (no details online). Get the real recipe and a photo. Photo and video are 3D renders: replace with real ones',
           },
           {
             id: 'juicy-joe', name: 'Juicy Joe', alias: 'Talks with his mouth full', price: 650, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, cheese, tomato, a crispy fried topper and creamy garlic mayo, finished with a jalapeño on top.',
-            photo: stock('juicy-joe'), photoCredit: 'Stand-in photo · Pexels', tags: ['Beef'],
-            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
+            photo: render('juicy-joe'), photoCredit: '3D render', tags: ['Beef'],
+            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
             id: 'premium-zingoo', name: 'Premium Zingoo', alias: 'The made man', price: 570, featured: true, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Crispy zinger fillet, cheese, lettuce and spicy mayo.',
-            photo: stock('premium-zingoo'), photoCredit: 'Stand-in photo · Pexels', tags: ['Chicken'],
-            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo is a stock stand-in: replace with theirs',
+            photo: render('premium-zingoo'), photoCredit: '3D render', tags: ['Chicken'],
+            verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
             id: 'chota-don', name: 'Chota Don', alias: 'The little boss', price: 400, heat: 0, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'The Don’s junior: a single beef patty, cheese and house sauce.',
-            photo: stock('chota-don'), photoCredit: 'Stand-in photo · Pexels', tags: ['Beef', 'Value'],
-            verify: 'Description is a placeholder. Confirm the recipe. Photo is a stock stand-in: replace with theirs',
+            photo: render('chota-don'), photoCredit: '3D render', tags: ['Beef', 'Value'],
+            verify: 'Description is a placeholder. Confirm the recipe. Photo and video are 3D renders: replace with real ones',
           },
         ],
       },
@@ -324,9 +330,9 @@ const config: ClientConfig = {
       upsell: ['soft-drink', 'regular-fries', 'jalapeno-cheese-balls'],
       announcement: 'Cash on delivery across Gujrat · JazzCash and Easypaisa accepted',
       banners: [
-        { id: 'godfather', title: 'The Godfather', sub: 'Double beef, double cheese, a crispy onion ring. The boss of the family.', image: stock('the-godfather'), itemId: 'the-godfather', cta: 'Order the boss', active: true },
-        { id: 'build', title: 'Make your own Don', sub: 'Stack patties, cheese and sauces on a Chota Don.', image: stock('chota-don'), itemId: 'chota-don', cta: 'Start building', active: true },
-        { id: 'late', title: 'Open till 12:30 AM', sub: 'Late-night cravings, delivered across Gujrat.', image: stock('don-montana'), active: true },
+        { id: 'godfather', title: 'The Godfather', sub: 'Double beef, double cheese, a crispy onion ring. The boss of the family.', image: render('the-godfather'), itemId: 'the-godfather', cta: 'Order the boss', active: true },
+        { id: 'build', title: 'Make your own Don', sub: 'Stack patties, cheese and sauces on a Chota Don.', image: render('chota-don'), itemId: 'chota-don', cta: 'Start building', active: true },
+        { id: 'late', title: 'Open till 12:30 AM', sub: 'Late-night cravings, delivered across Gujrat.', image: render('don-montana'), active: true },
       ],
     },
     private: {

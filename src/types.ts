@@ -77,14 +77,28 @@ export interface Callout {
   side: 'left' | 'right';
   title: string;
   note: string;
+  /** scroll position (0–1) when it appears; only for `sequence.build` */
+  at?: number;
 }
 
 /** Scroll-scrubbed video (see scripts/video-to-frames.mjs). */
+/** A short silent loop, in two formats so every phone can play one. */
+export interface FilmClip {
+  webm: string;
+  mp4: string;
+  /** the still that matches it (shown until it plays) */
+  photo?: string;
+}
+
 export interface SequenceConfig {
   desktop: string[];
   mobile: string[];
   /** Share of the clip played while scrolling out of the hero (rest plays in the pinned anatomy). */
   heroShare?: number;
+  /** A looping video for the hero, instead of scrubbing the first part of the frames. */
+  hero?: FilmClip;
+  /** The frames are a burger being built on a transparent background: labels appear at their callout's `at`. */
+  build?: boolean;
   /** Shown small under the video, e.g. footage credit. */
   credit?: string;
   verify?: string;
@@ -146,6 +160,8 @@ export interface ClientConfig {
   hashtags: string[];
   sections: SectionId[];
   sequence?: SequenceConfig;
+  /** menu item id → its film, played over the photo on the menu card */
+  films?: Record<string, FilmClip>;
   showcase?: ShowcaseConfig;
 
   hero: {

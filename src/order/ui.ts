@@ -11,6 +11,7 @@ import { customerSteps, statusLabel } from '../shop/orders';
 import { catalogItems, checkSelection, etaMins, findCatalogItem, groupHint, itemGroups, localNow, normalizePhone, optKey, orderable, storeState } from '../shop/pricing';
 import type { CartLine, ModifierGroup, Order, Quote, ShopData } from '../shop/types';
 import { Cart } from './state';
+import { filmOf, filmTag, setupFilms } from '../films';
 import { shrink } from '../shop/image';
 
 
@@ -113,10 +114,11 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     qty = edit?.qty ?? 1;
     touched = false;
     const groups = itemGroups(shop.catalog, item);
+    const film = filmOf(cfg, item);
     sheet.innerHTML = `
       <form method="dialog" class="sheet__inner">
         <button class="sheet__close" value="close" aria-label="Close">✕</button>
-        ${item.photo ? `<div class="sheet__media"><img src="${item.photo}" alt="${esc(item.name)}"></div>` : ''}
+        ${item.photo ? `<div class="sheet__media"><img src="${item.photo}" alt="${esc(item.name)}">${film ? filmTag(film) : ''}</div>` : ''}
         <div class="sheet__body">
           <h3 class="sheet__name">${esc(item.name)}</h3>
           ${item.alias ? `<p class="sheet__alias">a.k.a. “${esc(item.alias)}”</p>` : ''}
@@ -131,6 +133,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
           <button type="button" class="btn btn--solid sheet__add" data-sheet-add ${can.ok ? '' : 'disabled'}></button>
         </div>
       </form>`;
+    setupFilms(sheet);
     paintSheet();
     lock();
     sheet.showModal();

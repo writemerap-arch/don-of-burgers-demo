@@ -27,10 +27,13 @@ export function seedFromConfig(cfg: ClientConfig): AllData {
 /** stored menu over the config's: photos imported by Vite get new URLs each build, so keep the config's URL when an item still has its original photo */
 export function mergeCatalog(seed: Catalog, saved: Catalog | null | undefined): Catalog {
   if (!saved) return seed;
-  const seedPhotos = new Map(seed.categories.flatMap((c) => c.items.map((i) => [i.id, i.photo])));
+  const seedPhotos = new Map(seed.categories.flatMap((c) => c.items.map((i) => [i.id, i])));
   for (const c of saved.categories)
     for (const i of c.items) {
-      if (i.photo && !i.photo.startsWith('data:') && !/^https?:/.test(i.photo) && seedPhotos.has(i.id)) i.photo = seedPhotos.get(i.id);
+      if (i.photo && !i.photo.startsWith('data:') && !/^https?:/.test(i.photo) && seedPhotos.has(i.id)) {
+        i.photo = seedPhotos.get(i.id)!.photo;
+        i.photoCredit = seedPhotos.get(i.id)!.photoCredit; // the label belongs to the photo
+      }
     }
   return saved;
 }
