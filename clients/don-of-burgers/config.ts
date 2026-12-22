@@ -376,8 +376,8 @@ const config: ClientConfig = {
   },
 
   demo: {
-    by: 'Your Studio',
-    contact: 'mailto:hello@yourstudio.com',
+    by: 'Abdullah Khan',
+    contact: 'https://writemerap-arch.github.io/portfolio/#contact',
     note: 'Concept website made for Don of Burgers. This is not the official site.',
   },
 };
