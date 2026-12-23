@@ -1,7 +1,8 @@
 /**
  * Order rules: placing an order (what the "server" checks) and what staff can
  * do to it afterwards. The demo backend runs these in the browser; the live
- * backend runs the same rules in SQL (supabase/schema.sql).
+ * backend runs the same rules in PHP (server/api/lib/rules.php). Change them together:
+ * tests/php.test.ts compares the two.
  */
 import { etaMins, localNow, normalizePhone, priceCart, storeState } from './pricing';
 import type { Catalog, Order, OrderStatus, PlaceOrderRequest, PlaceOrderResult, PrivateSettings, Staff, StaffRole, StoreSettings } from './types';
@@ -50,7 +51,7 @@ export function buildOrder(
   const found = code ? priv.coupons.find((c) => c.code.toUpperCase() === code) ?? null : null;
   const today = localNow(store.timezone, ctx.now).date;
   const quote = priceCart(catalog, store, { lines: req.lines ?? [], type, zoneId: zone?.id, coupon: code ? { code, found } : undefined, today });
-  errors.push(...quote.errors.filter((e) => !errors.includes(e)));
+  for (const e of quote.errors) if (!errors.includes(e)) errors.push(e);
   if (quote.coupon?.error) errors.push(quote.coupon.error);
   if (errors.length) return { ok: false, errors };
 

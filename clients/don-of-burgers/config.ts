@@ -24,6 +24,9 @@ const frames = (size: 'desktop' | 'mobile') =>
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, v]) => v);
 
+// The Hostinger build takes real orders (npm run build:hostinger, docs/GO-LIVE.md); every other build is the demo.
+const live = import.meta.env.VITE_BACKEND === 'php';
+
 const config: ClientConfig = {
   slug: 'don-of-burgers',
   name: 'Don of Burgers',
@@ -289,14 +292,14 @@ const config: ClientConfig = {
   },
 
   // Online ordering + admin (/admin/). Everything here is a starting point the owner edits in the admin.
-  // backend 'demo' keeps orders in the browser for pitching; see docs/GO-LIVE.md for real orders.
+  // Made-up demo values (wallet numbers, promo code, riders) are left out of the live build.
   shop: {
-    backend: { kind: 'demo' },
+    backend: { kind: live ? 'php' : 'demo' },
     demoPin: '1234',
     store: {
       status: 'open',
-      // the demo takes orders around the clock; switch on in Admin → Settings to follow the hours below
-      useHours: false,
+      // the demo takes orders around the clock; real orders follow the opening hours below
+      useHours: live,
       timezone: 'Asia/Karachi',
       orderTypes: { delivery: true, pickup: true },
       prepMins: 20,
@@ -315,9 +318,9 @@ const config: ClientConfig = {
       tax: { label: 'GST', rate: 0, inclusive: true },
       payments: {
         cod: true,
-        wallet: true,
-        // demo accounts: the owner puts the real numbers and QR codes in Admin → Settings
-        accounts: [
+        // off in the live build until the owner adds the real accounts in Admin → Settings
+        wallet: !live,
+        accounts: live ? [] : [
           { id: 'jazzcash', provider: 'JazzCash', title: 'Don of Burgers (demo)', number: '0000 0000000' },
           { id: 'easypaisa', provider: 'Easypaisa', title: 'Don of Burgers (demo)', number: '0000 0000000' },
         ],
@@ -328,7 +331,7 @@ const config: ClientConfig = {
     },
     content: {
       upsell: ['soft-drink', 'regular-fries', 'jalapeno-cheese-balls'],
-      announcement: 'Cash on delivery across Gujrat · JazzCash and Easypaisa accepted',
+      announcement: live ? 'Cash on delivery across Gujrat' : 'Cash on delivery across Gujrat · JazzCash and Easypaisa accepted',
       banners: [
         { id: 'godfather', title: 'The Godfather', sub: 'Double beef, double cheese, a crispy onion ring. The boss of the family.', image: render('the-godfather'), itemId: 'the-godfather', cta: 'Order the boss', active: true },
         { id: 'build', title: 'Make your own Don', sub: 'Stack patties, cheese and sauces on a Chota Don.', image: render('chota-don'), itemId: 'chota-don', cta: 'Start building', active: true },
@@ -337,8 +340,8 @@ const config: ClientConfig = {
     },
     private: {
       blockedPhones: [],
-      coupons: [{ code: 'DON10', kind: 'percent', value: 10, minSubtotal: 1500, cap: 300, active: true, maxUses: 0, used: 0 }],
-      riders: ['Rider 1', 'Rider 2'],
+      coupons: live ? [] : [{ code: 'DON10', kind: 'percent', value: 10, minSubtotal: 1500, cap: 300, active: true, maxUses: 0, used: 0 }],
+      riders: live ? [] : ['Rider 1', 'Rider 2'],
     },
   },
 

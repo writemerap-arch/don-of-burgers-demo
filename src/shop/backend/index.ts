@@ -6,10 +6,9 @@ export type { Backend } from './types';
 
 let cached: Promise<Backend> | null = null;
 
-/** the client's backend: demo (browser) or Supabase (loaded only when used) */
+/** the client's backend: demo (browser) or the live PHP server (loaded only when used) */
 export function getBackend(cfg: ClientConfig): Promise<Backend> {
   if (cached) return cached;
-  const b = cfg.shop?.backend;
-  cached = b?.kind === 'supabase' ? import('./supabase').then((m) => m.supabaseBackend(cfg, b.url, b.anonKey)) : Promise.resolve(demoBackend(cfg));
+  cached = cfg.shop?.backend.kind === 'php' ? import('./php').then((m) => m.phpBackend(cfg)) : Promise.resolve(demoBackend(cfg));
   return cached;
 }

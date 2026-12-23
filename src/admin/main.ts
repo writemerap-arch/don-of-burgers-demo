@@ -151,11 +151,19 @@ async function start(be: Backend, me: Staff) {
     },
   };
 
-  be.watchOrders((o) => {
-    orders.set(o.id, o);
-    subs.forEach((f) => f(o));
-    paintNav();
-  });
+  be.watchOrders(
+    (o) => {
+      orders.set(o.id, o);
+      subs.forEach((f) => f(o));
+      paintNav();
+    },
+    (link) => {
+      // a silent board during a dropped connection would mean missed orders
+      if (link === 'signed-out') return location.reload();
+      const bar = document.querySelector<HTMLElement>('.a-lost');
+      if (bar) bar.hidden = link === 'ok';
+    },
+  );
 
   const logo = cfg.logo.svg ?? `<img src="${cfg.logo.src}" alt="">`;
   app.innerHTML = `
@@ -167,6 +175,7 @@ async function start(be: Backend, me: Staff) {
         <div class="a-me"><span>${esc(me.name)}<small>${me.role}</small></span><button class="a-btn a-btn--sm" data-signout>Sign out</button></div>
       </header>
       ${be.kind === 'demo' ? `<p class="a-demo">Demo mode: orders live in this browser. <a href="${site}" target="_blank" rel="noopener">Open the website in a new tab</a>, place an order, and watch it arrive here.</p>` : ''}
+      <p class="a-lost" role="alert" hidden>No connection: new orders aren’t showing. Check the internet; this goes away when it’s back.</p>
       <nav class="a-nav" aria-label="Admin"></nav>
       <main class="a-main" id="view"></main>
     </div>`;

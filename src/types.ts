@@ -116,13 +116,13 @@ export interface BuilderConfig {
 
 /** Online ordering, order management and CMS defaults (see docs/ORDERING-AND-ADMIN-PLAN.md). */
 export interface ShopConfig {
-  /** demo = data lives in the browser (pitching); supabase = real orders */
-  backend: { kind: 'demo' } | { kind: 'supabase'; url: string; anonKey: string };
+  /** demo = data lives in the browser (pitching); php = real orders in the MySQL database (server/api) */
+  backend: { kind: 'demo' | 'php' };
   /** first-run settings; the admin can change all of them */
   store: Omit<StoreSettings, 'hours' | 'phone' | 'tel'> & Partial<Pick<StoreSettings, 'hours' | 'phone' | 'tel'>>;
   content: Content;
   private: PrivateSettings;
-  /** demo mode only: the admin passcode (real logins use Supabase Auth) */
+  /** demo mode only: the admin passcode (real logins are in the database: Admin → Settings → Staff logins) */
   demoPin?: string;
 }
 

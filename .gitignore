@@ -4,3 +4,6 @@ dist
 # photo-to-3d helper image, for tracing layer cuts
 *-grid.jpg
 __pycache__/
+dist-hostinger
+server/api/config.php
+server/api/setup-code.php

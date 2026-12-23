@@ -4,12 +4,22 @@ import type { Coupon, Order, PlaceOrderRequest, PlaceOrderResult, ShopData, Staf
 
 export type DataKey = 'catalog' | 'content' | 'store' | 'priv';
 
+/** a person who can sign in to the admin (password only when setting a new one) */
+export interface StaffLogin {
+  id: number;
+  name: string;
+  email: string;
+  role: StaffRole;
+}
+
+export type Link = 'ok' | 'lost' | 'signed-out';
+
 /**
  * Everything the storefront and the admin need from "the server".
- * demo.ts keeps it in the browser; supabase.ts is the real thing.
+ * demo.ts keeps it in the browser; php.ts talks to the real server (server/api).
  */
 export interface Backend {
-  kind: 'demo' | 'supabase';
+  kind: 'demo' | 'php';
 
   /* customers */
   loadShop(): Promise<ShopData>;
@@ -28,10 +38,16 @@ export interface Backend {
   loadAdmin(): Promise<AllData>;
   save<K extends DataKey>(key: K, value: AllData[K]): Promise<void>;
   listOrders(sinceISO: string): Promise<Order[]>;
-  /** new and changed orders; returns a stop function */
-  watchOrders(cb: (o: Order) => void): () => void;
+  /** new and changed orders; onLink hears when the connection drops or comes back; returns a stop function */
+  watchOrders(cb: (o: Order) => void, onLink?: (state: Link) => void): () => void;
   act(id: string, action: OrderAction): Promise<Order>;
   upload(file: Blob, kind: 'menu' | 'proof'): Promise<string>;
   /** a viewable URL for a stored file (payment screenshots are private) */
   mediaUrl(path: string): Promise<string>;
+  /** staff logins, where the backend manages them (owner only) */
+  staff?: {
+    list(): Promise<StaffLogin[]>;
+    save(s: { id?: number; name: string; email: string; role: StaffRole; password?: string }): Promise<void>;
+    remove(id: number): Promise<void>;
+  };
 }

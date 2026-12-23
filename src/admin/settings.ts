@@ -4,7 +4,9 @@ import type { Coupon, StoreSettings, WalletAccount, Zone } from '../shop/types';
 import { normalizePhone, parseClock, prettyPhone } from '../shop/pricing';
 import { resetDemo } from '../shop/backend/demo';
 import { shrink } from '../shop/image';
-import { $$, confirmIt, esc, fail, list, money, slug, toast } from './ui';
+import { $$, ask, confirmIt, esc, fail, list, money, slug, toast } from './ui';
+import type { StaffLogin } from '../shop/backend/types';
+import type { StaffRole } from '../shop/types';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -41,7 +43,7 @@ export function renderSettings(ctx: Ctx, el: HTMLElement) {
       <td><button type="button" class="a-icon" data-rmrow aria-label="Remove">✕</button></td></tr>`;
 
     el.innerHTML = `<div class="a-head"><h1>Settings</h1></div>
-      <nav class="a-toc">${['Taking orders', 'Delivery areas', 'Payments', 'Tax', 'Contact', ...(owner ? ['Promo codes', 'Riders', 'Blocked numbers'] : []), ...(ctx.be.kind === 'demo' ? ['Demo'] : [])].map((t) => `<a href="#/settings" data-jump="${slug(t)}">${t}</a>`).join('')}</nav>
+      <nav class="a-toc">${['Taking orders', 'Delivery areas', 'Payments', 'Tax', 'Contact', ...(owner ? ['Promo codes', 'Riders', 'Blocked numbers', ...(ctx.be.staff ? ['Staff logins'] : [])] : []), ...(ctx.be.kind === 'demo' ? ['Demo'] : [])].map((t) => `<a href="#/settings" data-jump="${slug(t)}">${t}</a>`).join('')}</nav>
 
       <form class="a-card a-pad" data-form="orders" id="s-taking-orders">
         <h2>Taking orders</h2>
@@ -119,7 +121,15 @@ export function renderSettings(ctx: Ctx, el: HTMLElement) {
         <p class="a-muted">These numbers can’t order online (for fake orders). One per line.</p>
         <label class="a-field"><span>Numbers</span><textarea name="blocked" rows="4">${esc(p.blockedPhones.map(prettyPhone).join('\n'))}</textarea></label>
         <button class="a-btn a-btn--brand">Save</button>
-      </form>`
+      </form>
+      ${
+        ctx.be.staff
+          ? `<section class="a-card a-pad" id="s-staff-logins"><h2>Staff logins</h2>
+        <p class="a-muted">Give each person their own login. Managers can’t see this page’s promo codes, riders or logins; the kitchen sees the order board only. Removing someone signs them out at once.</p>
+        <div data-staff><p class="a-muted">Loading…</p></div>
+        <button type="button" class="a-btn a-btn--sm" data-staff-edit="">+ Person</button></section>`
+          : ''
+      }`
           : ''
       }
 
@@ -128,6 +138,48 @@ export function renderSettings(ctx: Ctx, el: HTMLElement) {
           ? `<section class="a-card a-pad" id="s-demo"><h2>Demo</h2><p class="a-muted">Clears every order and every change made in this browser, back to the starting menu.</p><button class="a-btn a-btn--danger" data-reset>Reset demo data</button></section>`
           : ''
       }`;
+  }
+
+  /* ---------- staff logins ---------- */
+  let people: StaffLogin[] = [];
+  const ROLE: Record<StaffRole, string> = { owner: 'Owner: everything', manager: 'Manager: orders, payments, menu, posters', kitchen: 'Kitchen: the order board only' };
+  async function paintStaff() {
+    const box = el.querySelector('[data-staff]');
+    if (!box || !ctx.be.staff) return;
+    try {
+      people = await ctx.be.staff.list();
+      box.innerHTML = `<div class="a-tablewrap"><table class="a-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>${people
+        .map((p) => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.email)}</td><td>${esc(ROLE[p.role].split(':')[0])}</td><td><button type="button" class="a-btn a-btn--sm" data-staff-edit="${p.id}">Edit</button></td></tr>`)
+        .join('')}</tbody></table></div>`;
+    } catch (e) {
+      box.innerHTML = `<p class="a-err">${esc((e as Error).message)}</p>`;
+    }
+  }
+  async function editStaff(id: string) {
+    const p = people.find((x) => String(x.id) === id);
+    const r = await ask({
+      title: p ? `Edit ${esc(p.name)}` : 'Add a person',
+      ok: 'Save',
+      extra: p ? '<button class="a-btn a-btn--danger a-mr-auto" value="delete" formnovalidate>Remove</button>' : '',
+      body: `<label class="a-field"><span>Name</span><input name="name" required maxlength="60" value="${esc(p?.name ?? '')}"></label>
+        <label class="a-field"><span>Email they sign in with</span><input name="email" type="email" required maxlength="190" value="${esc(p?.email ?? '')}"></label>
+        <label class="a-field"><span>Can do</span><select name="role">${(Object.keys(ROLE) as StaffRole[]).map((k) => `<option value="${k}" ${k === (p?.role ?? 'kitchen') ? 'selected' : ''}>${ROLE[k]}</option>`).join('')}</select></label>
+        <label class="a-field"><span>${p ? 'New password <small>leave empty to keep the old one</small>' : 'Password <small>at least 8 characters</small>'}</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" ${p ? '' : 'required'}></label>`,
+    });
+    if (!r) return;
+    try {
+      if (r._submitter === 'delete' && p) {
+        if (!(await confirmIt(`Remove ${esc(p.name)}?`, 'They’re signed out straight away and can’t sign in again.', 'Remove'))) return;
+        await ctx.be.staff!.remove(p.id);
+        toast(`${esc(p.name)} removed`);
+      } else {
+        await ctx.be.staff!.save({ ...(p ? { id: p.id } : {}), name: r.name, email: r.email, role: r.role as StaffRole, ...(r.password ? { password: r.password } : {}) });
+        toast(p ? 'Saved' : `${esc(r.name)} can sign in now`);
+      }
+    } catch (e) {
+      fail(e);
+    }
+    paintStaff();
   }
 
   async function save(kind: string, f: HTMLFormElement) {
@@ -212,7 +264,10 @@ export function renderSettings(ctx: Ctx, el: HTMLElement) {
     const f = e.target as HTMLFormElement;
     if (f.dataset.form) {
       const ok = await save(f.dataset.form, f);
-      if (ok) paint();
+      if (ok) {
+        paint();
+        paintStaff();
+      }
     }
   });
   el.addEventListener('click', async (e) => {
@@ -227,6 +282,8 @@ export function renderSettings(ctx: Ctx, el: HTMLElement) {
     if (add) {
       paintFresh(add);
     }
+    const person = t.closest<HTMLElement>('[data-staff-edit]');
+    if (person) return editStaff(person.dataset.staffEdit!);
     if (t.closest('[data-reset]') && (await confirmIt('Reset the demo?', 'Every order, menu change and setting made in this browser goes back to the start.', 'Reset'))) {
       resetDemo(ctx.cfg);
       location.reload();
@@ -266,5 +323,6 @@ export function renderSettings(ctx: Ctx, el: HTMLElement) {
   }
 
   paint();
+  paintStaff();
   void money;
 }

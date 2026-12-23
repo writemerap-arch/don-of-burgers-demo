@@ -144,7 +144,7 @@ input[type=file] { font-size: 0.88rem; max-width: 100%; }
 .a-login__site { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
 
 /* ---------- shell ---------- */
-.a-app { min-height: 100vh; display: grid; grid-template-columns: 190px 1fr; grid-template-rows: auto auto 1fr; grid-template-areas: 'top top' 'demo demo' 'nav main'; }
+.a-app { min-height: 100vh; display: grid; grid-template-columns: 190px 1fr; grid-template-rows: auto auto auto 1fr; grid-template-areas: 'top top' 'demo demo' 'lost lost' 'nav main'; }
 .a-top {
   grid-area: top; position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 1rem;
@@ -208,7 +208,7 @@ dialog .a-toasts { position: fixed; }
 .a-coltabs { display: none; }
 .a-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; align-items: start; padding-bottom: 0.5rem; }
 /* finished orders: a full-width shelf under the live columns */
-.a-col[data-colbox=done] { grid-column: 1 / -1; min-height: 0; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); background: transparent; border: 1px dashed var(--a-line-2); }
+.a-board > .a-col[data-colbox=done] { grid-column: 1 / -1; min-height: 0; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); background: transparent; border: 1px dashed var(--a-line-2); }
 .a-col[data-colbox=done] > h2, .a-col[data-colbox=done] > .a-muted, .a-col[data-colbox=done] > .a-empty { grid-column: 1 / -1; }
 .a-col[data-colbox=done] .a-ocard { opacity: 0.85; }
 .a-col { background: #ebe7e0; border-radius: 12px; padding: 0.7rem; min-height: 200px; display: grid; gap: 0.6rem; align-content: start; }
@@ -351,7 +351,7 @@ dialog .a-toasts { position: fixed; }
 
 /* ---------- phones & small tablets ---------- */
 @media (max-width: 860px) {
-  .a-app { grid-template-columns: 1fr; grid-template-areas: 'top' 'demo' 'main' 'nav'; }
+  .a-app { grid-template-columns: 1fr; grid-template-areas: 'top' 'demo' 'lost' 'main' 'nav'; }
   .a-top { gap: 0.4rem; padding: 0.5rem 0.6rem; }
   .a-brand { margin-right: 0; }
   .a-brand > span:last-child { display: none; }
@@ -383,7 +383,7 @@ dialog .a-toasts { position: fixed; }
   .a-board { display: block; overflow: visible; }
   .a-col, .a-col[data-colbox] { display: none; background: transparent; padding: 0; }
   .a-col.is-on { display: grid; }
-  .a-col[data-colbox=done] { border: 0; grid-template-columns: 1fr; }
+  .a-board > .a-col[data-colbox=done] { border: 0; grid-template-columns: minmax(0, 1fr); }
   .a-col > h2 { display: none; }
   .a-drawer { width: 100%; }
   .a-drawer__foot .a-btn { flex: 1 1 auto; }
@@ -404,3 +404,8 @@ dialog .a-toasts { position: fixed; }
 .a-opts li.is-out > span { color: var(--a-ink-3); text-decoration: line-through; }
 /* never more than three toasts at once: the oldest give way */
 .a-toast:nth-last-child(n + 4) { display: none; }
+.a-lost { grid-area: lost; position: sticky; top: 56px; z-index: 19; margin: 0; padding: 0.7rem 1rem; background: var(--a-bad); color: #fff; font-weight: 700; }
+.a-lost[hidden] { display: none; }
+/* cards never push out of their column */
+.a-col { grid-template-columns: minmax(0, 1fr); }
+[data-staff] { margin-bottom: 0.8rem; }

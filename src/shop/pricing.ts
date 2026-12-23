@@ -1,7 +1,7 @@
 /**
  * The one pricing function. The item sheet, builder, cart, checkout, admin,
- * receipts and the demo "server" all call this; supabase/schema.sql's
- * place_order() follows the same rules (tests/pricing.test.ts checks both).
+ * receipts and the demo "server" all call this; the live server's copy is
+ * server/api/lib/rules.php (tests/php.test.ts checks they agree).
  *
  *   unit      = item.price + Σ(option.price × option.qty)
  *   line      = unit × qty

@@ -201,34 +201,27 @@ total     = subtotal − discount + delivery + tax
 
 - Whole rupees only.
 - Every rule has a unit test (`npm test`).
-- The live backend runs the **same rules in SQL** (`place_order`), checked against the same test cases.
+- The live server runs the **same rules in PHP**, compared with the website on thousands of random orders (`tests/php.test.ts`).
 - It also rejects sold-out items, broken option limits, orders under the zone minimum, and orders while the store is closed.
 
 ---
 
-## 6. Backend: works today, goes live in 10 minutes
+## 6. Backend: demo, or real orders on Hostinger
 
-GitHub Pages only serves files, so orders need somewhere to live. There are two adapters behind
-one interface (`src/shop/backend/`):
+There are two adapters behind one interface (`src/shop/backend/`):
 
 | Mode | Where data lives | Good for |
 |---|---|---|
 | **Demo** (default) | The browser (localStorage); tabs sync live | Pitching. Open the site and `/admin/` side by side, place an order, and hear it arrive. No account, no cost |
-| **Live** | **Supabase** free tier: Postgres, auth, realtime, file storage | The restaurant's real orders, across phones and the counter tablet |
+| **Live** | **PHP + MySQL** in `server/api`, on Hostinger's normal web hosting | The restaurant's real orders, across phones and the counter computer |
 
-Going live:
-1. Create a free Supabase project.
-2. Paste `supabase/schema.sql` into its SQL editor.
-3. Create the owner's login.
-4. Put the project URL and public anon key in the client config.
+Going live: build the zip, make a database, upload, open the setup page. Steps are in `docs/GO-LIVE.md`.
 
-Steps are in `docs/GO-LIVE.md`.
-
-Security on the live backend:
-- **Customers can't read anyone's order.** An order is fetched only with its unguessable token.
-- Orders are placed through a database function that prices them itself.
-- Staff access is controlled by row-level security, per role.
-- Payment screenshots are readable by staff only.
+Security on the live server:
+- **Customers can't read anyone's order.** An order opens only with its unguessable token.
+- The server prices every order itself (`server/api/lib/rules.php`) and decides who may do what.
+- Staff logins are in the database; removing someone signs them out at once. Wrong passwords are limited.
+- Payment screenshots are kept in a folder the web can't open; owners and managers see them through the admin.
 
 ---
 
@@ -251,12 +244,11 @@ orders    no, token, type, customer, lines[] (item, options, note, qty, unit, to
 ## 8. Build order
 
 1. Pricing engine with tests, plus the catalog and settings model seeded from the client config.
-2. Demo backend, then the Supabase schema and adapter (SQL tested on Postgres 16).
+2. Demo backend, then the live server (PHP + MySQL) and its adapter.
 3. Customer side: item sheet, cart drawer, checkout, order page; fix the blocked buttons; move the builder onto option groups.
 4. Admin: login, board with alarm, order detail and printing, payments queue, menu, content, settings, reports, customers.
 5. Playwright run-through on phone and desktop: place COD and wallet orders, run them through the board, verify a payment, mark an item sold out and confirm the site respects it.
 
-**Status:** built. All five steps are done. 78 automated tests pass (pricing, plus the database tests on Postgres 16).
-The Playwright run-through passes on phone and desktop. Still open: run the Supabase adapter against a
-live project (docs/GO-LIVE.md, step 7), and replace the placeholder zones, fees and wallet numbers with
-the owner's real ones.
+**Status:** built. The live server and the ordering flow are tested on Apache + PHP with MariaDB and MySQL.
+Still open: a first run on the real Hostinger account (docs/GO-LIVE.md, step 6), and the owner's real delivery
+areas, fees, hours and wallet accounts.

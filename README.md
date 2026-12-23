@@ -21,12 +21,12 @@ src/
   sections/render.ts  ← page sections generated from the config
   motion.ts           ← GSAP ScrollTrigger + Lenis choreography
   menu.ts, builder.ts ← photo viewer, build-your-own
-  shop/               ← pricing engine, order lifecycle, backends (demo + Supabase)
+  shop/               ← pricing engine, order lifecycle, backends (demo + live PHP)
   order/              ← customer ordering: item sheet, cart, checkout, order tracking
   admin/              ← the restaurant's admin at /<slug>/admin/ (orders + content)
 admin/index.html      ← admin page entry
-supabase/schema.sql   ← live backend: tables, pricing functions, security rules
-tests/                ← pricing + database tests (`npm test`)
+server/api/           ← live server for Hostinger: PHP + MySQL, prices and permissions decided here
+tests/                ← pricing, PHP parity, server and browser tests
 ```
 
 ## Online ordering and the admin
@@ -41,7 +41,7 @@ The restaurant runs it from **`/<slug>/admin/`**:
 - **Reports, Customers, Settings:** sales, busiest hours, rider cash; regulars and blocking; hours, delivery areas, payments, promo codes
 
 In the demo, orders live in the browser: open the site and the admin side by side and place an order.
-The demo passcode is in the config (`shop.demoPin`). For a real restaurant, follow **docs/GO-LIVE.md** (Supabase, free tier).
+The demo passcode is in the config (`shop.demoPin`). For a real restaurant, `npm run build:hostinger -- <slug>` makes a zip for Hostinger's normal web hosting: follow **docs/GO-LIVE.md**.
 The design reasoning is in **docs/ORDERING-AND-ADMIN-PLAN.md**.
 
 ## Everyday commands
@@ -74,7 +74,7 @@ Turns a short burger video into scroll frames. See **AI-VIDEO.md** for how to fi
 npm test
 ```
 
-Runs the pricing tests. Add `PGTEST_DB=<database>` to also run the database tests against a local Postgres.
+Runs the pricing tests, and checks the PHP server's rules against the website's (needs `php`). Browser checks: `node tests/browser/ordering.cjs`.
 
 ```bash
 npm run build:all
