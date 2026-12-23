@@ -60,6 +60,7 @@ language plpgsql immutable as $$
 declare d text := regexp_replace(coalesce(raw, ''), '\D', '', 'g');
 begin
   if d like '0092%' then d := substr(d, 3); end if;
+  if d like '920%' and length(d) = 13 then d := substr(d, 3); end if;
   if d like '92%' and length(d) = 12 then d := '0' || substr(d, 3); end if;
   if length(d) = 10 and d like '3%' then d := '0' || d; end if;
   return case when d ~ '^03\d{9}$' then d else '' end;

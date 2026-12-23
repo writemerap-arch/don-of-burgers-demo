@@ -241,3 +241,11 @@ html.has-dialog .toasts { bottom: max(14px, env(safe-area-inset-bottom)); }
 .acct__qr { width: 92px; height: 92px; border-radius: 8px; background: #fff; object-fit: contain; }
 .pay__form .field input[type='file'] { padding: 10px; }
 .pay__err { color: #ff6b6b; font-weight: 700; margin: 0 0 10px; }
+
+/* ---------- fixes shared by the sheet and the drawer ---------- */
+.qty[hidden] { display: none; }
+/* inside a dialog, messages show at the top: at the bottom they covered the checkout button */
+html.has-dialog :is(.sheet, .drawer) .toasts { top: max(14px, env(safe-area-inset-top)); bottom: auto; }
+@media (min-width: 700px) { html.has-dialog .drawer .toasts { left: auto; right: 16px; transform: none; width: min(438px, calc(100% - 32px)); } }
+.promobox { margin: 4px 0 8px; }
+.promobox summary { padding: 12px 0; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

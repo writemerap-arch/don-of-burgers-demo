@@ -158,6 +158,7 @@ describe('hours and phones', () => {
     expect(normalizePhone('0300-1234567')).toBe('03001234567');
     expect(normalizePhone('+92 300 1234567')).toBe('03001234567');
     expect(normalizePhone('300 1234567')).toBe('03001234567');
+    expect(normalizePhone('+92 0300 1234567')).toBe('03001234567');
     expect(normalizePhone('053 3520525')).toBe('');
   });
 });

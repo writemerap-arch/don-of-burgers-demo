@@ -44,6 +44,17 @@ export class Cart {
     public shop: ShopData,
   ) {
     this.key = `dob:${cfg.slug}:cart`;
+    this.load();
+    // the same cart open in another tab: follow it, so neither tab overwrites the other
+    window.addEventListener('storage', (e) => {
+      if (e.key !== this.key) return;
+      this.load();
+      this.subs.forEach((f) => f());
+    });
+  }
+
+  private load() {
+    const { shop } = this;
     try {
       const s = JSON.parse(localStorage.getItem(this.key) ?? 'null') as Saved | null;
       if (s) {
@@ -72,13 +83,18 @@ export class Cart {
     return () => this.subs.delete(fn);
   }
 
-  changed() {
+  /** remember without redrawing (while someone is typing) */
+  save() {
     const s: Saved = { lines: this.lines, type: this.type, zoneId: this.zoneId, payment: this.payment, details: this.details };
     try {
       localStorage.setItem(this.key, JSON.stringify(s));
     } catch {
       /* private mode: the cart still works for this visit */
     }
+  }
+
+  changed() {
+    this.save();
     this.subs.forEach((f) => f());
   }
 

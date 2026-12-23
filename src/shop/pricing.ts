@@ -255,12 +255,19 @@ export function etaMins(store: StoreSettings, type: OrderType, zoneId?: string) 
   return store.prepMins + (store.status === 'busy' ? store.busyExtraMins : 0) + (type === 'delivery' ? zone?.etaMins ?? 0 : 0);
 }
 
+/** the promise shown to customers, the same everywhere: '35 to 50 min' */
+export function etaText(store: StoreSettings, type: OrderType, zoneId?: string) {
+  const m = etaMins(store, type, zoneId);
+  return `${m} to ${m + 15} min`;
+}
+
 /* ---------------- phone numbers ---------------- */
 
 /** Pakistani mobile → '03XXXXXXXXX', or '' when it isn't one */
 export function normalizePhone(raw: string) {
   let d = raw.replace(/\D/g, '');
   if (d.startsWith('0092')) d = d.slice(2);
+  if (d.startsWith('920') && d.length === 13) d = d.slice(2); // +92 0300 …
   if (d.startsWith('92') && d.length === 12) d = '0' + d.slice(2);
   if (d.length === 10 && d.startsWith('3')) d = '0' + d;
   return /^03\d{9}$/.test(d) ? d : '';

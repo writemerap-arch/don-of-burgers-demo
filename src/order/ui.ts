@@ -5,10 +5,10 @@
 import gsap from 'gsap';
 import type { ClientConfig, MenuItem } from '../types';
 import { esc, money } from '../sections/render';
-import { lenis, reducedMotion } from '../motion';
+import { lenis, reducedMotion, scrollToHash } from '../motion';
 import type { Backend } from '../shop/backend';
-import { customerSteps, statusLabel } from '../shop/orders';
-import { catalogItems, checkSelection, etaMins, findCatalogItem, groupHint, itemGroups, localNow, normalizePhone, optKey, orderable, storeState } from '../shop/pricing';
+import { customerSteps, isOpenOrder, statusLabel } from '../shop/orders';
+import { catalogItems, checkSelection, etaMins, etaText, findCatalogItem, groupHint, itemGroups, localNow, normalizePhone, optKey, orderable, storeState } from '../shop/pricing';
 import type { CartLine, ModifierGroup, Order, Quote, ShopData } from '../shop/types';
 import { Cart } from './state';
 import { filmOf, filmTag, setupFilms } from '../films';
@@ -55,19 +55,23 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     lenis?.start();
     document.documentElement.classList.remove('has-dialog');
   };
-  sheet.addEventListener('close', unlock);
+  // a message showing inside a dialog moves out with it instead of vanishing
+  const rehost = () => toasts.childElementCount && (drawer.open ? drawer : document.body).appendChild(toasts);
+  sheet.addEventListener('close', () => {
+    unlock();
+    rehost();
+  });
   drawer.addEventListener('close', () => {
     unlock();
     if (location.hash.startsWith('#order=')) history.replaceState(null, '', location.pathname + location.search);
-    stopWatch?.();
-    stopWatch = null;
+    rehost();
     renderBar();
   });
   for (const d of [sheet, drawer]) d.addEventListener('click', (e) => e.target === d && d.close());
 
   function toast(msg: string, actions: { label: string; run: () => void }[] = [], ms = 4200) {
     // dialogs sit in the browser's top layer: put toasts inside the open one so they show
-    const host = drawer.open ? drawer : sheet.open ? sheet : document.body;
+    const host = sheet.open ? sheet : drawer.open ? drawer : document.body;
     if (toasts.parentElement !== host) host.appendChild(toasts);
     const t = document.createElement('div');
     t.className = 'toast';
@@ -224,8 +228,8 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
         // radio: choosing one clears the others; tapping the chosen one clears it if optional
         g.options.forEach((x) => delete sel[optKey(g.id, x.id)]);
         if (!n || g.min > 0) sel[pick] = 1;
-      } else if (n > 0 && (o.max ?? 1) === 1) delete sel[pick];
-      else if (n === 0) {
+      } else if (n > 0) delete sel[pick];
+      else {
         if (groupTotal(g) >= g.max) {
           bump(t.closest('.ogroup'));
           toast(`Up to ${g.max} ${g.name.toLowerCase()}`);
@@ -273,7 +277,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     const before = structuredClone(cart.lines);
     cart.add(itemId, n, opts, note);
     if (from && !reducedMotion) flyTo(from);
-    const groups = itemGroups(shop.catalog, item);
+    if (drawer.open) return; // they can see it land in the list
     toast(`Added <b>${n > 1 ? `${n}× ` : ''}${esc(item.name)}</b>`, [
       {
         label: 'Undo',
@@ -282,9 +286,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
           cart.changed();
         },
       },
-      ...(groups.length && !Object.keys(opts).length
-        ? [{ label: groups.some((g) => g.id.includes('sauce')) ? 'Add a dip' : 'Customise', run: () => openItem(itemId, undefined, cart.lines.find((l) => l.itemId === itemId && !Object.keys(l.opts).length && !l.note)) }]
-        : [{ label: 'View order', run: () => openDrawer('cart') }]),
+      { label: 'View order', run: () => openDrawer('cart') },
     ]);
   }
 
@@ -319,7 +321,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
   function renderBar() {
     const n = cart.count();
     const btn = obar.querySelector('button') as HTMLButtonElement;
-    const showOrder = !n && liveOrder && !['delivered', 'picked_up', 'cancelled'].includes(liveOrder.status);
+    const showOrder = !n && liveOrder && isOpenOrder(liveOrder);
     obar.hidden = drawer.open || (!n && !showOrder);
     document.body.classList.toggle('has-obar', !obar.hidden);
     if (n) {
@@ -346,16 +348,16 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
   let step: Step = 'cart';
   let order: Order | null = null;
   let orderErr = '';
-  let stopWatch: (() => void) | null = null;
   let placing = false;
   let errors: string[] = [];
   let fieldErr: Record<string, string> = {};
-  let couponMsg = '';
+  let couponFail = '';
 
   function openDrawer(s: Step) {
     step = s;
     errors = [];
     fieldErr = {};
+    toasts.replaceChildren();
     renderDrawer();
     if (!drawer.open) {
       lock();
@@ -403,7 +405,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
   function typeSwitch() {
     const t = store.orderTypes;
     const zoneOpts = store.zones
-      .map((z) => `<option value="${z.id}" ${z.id === cart.zoneId ? 'selected' : ''}>${esc(z.name)} · ${z.fee ? $m(z.fee) : 'free'} · ${z.etaMins + store.prepMins}–${z.etaMins + store.prepMins + 15} min</option>`)
+      .map((z) => `<option value="${z.id}" ${z.id === cart.zoneId ? 'selected' : ''}>${esc(z.name)} · ${z.fee ? $m(z.fee) : 'free'} · ${etaText(store, 'delivery', z.id)}</option>`)
       .join('');
     return `${
       t.delivery && t.pickup
@@ -475,7 +477,6 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     const q = cart.quote();
     const d = cart.details;
     const zone = store.zones.find((z) => z.id === cart.zoneId);
-    const eta = etaMins(store, cart.type, cart.zoneId);
     const f = (k: string, label: string, input: string, hint = '') =>
       `<label class="field${fieldErr[k] ? ' has-err' : ''}"><span>${label}</span>${input}${fieldErr[k] ? `<em>${esc(fieldErr[k])}</em>` : hint ? `<small>${hint}</small>` : ''}</label>`;
     const pay = [
@@ -488,11 +489,11 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     ].join('');
     return `${head('Checkout', 'cart')}
       <form class="drawer__body" data-checkout novalidate>
-        <p class="summary">${cart.type === 'delivery' ? `Delivery to <b>${esc(zone?.name ?? '')}</b>` : 'Pickup'} · about ${eta}–${eta + 15} min <button type="button" class="link" data-step="cart">Change</button></p>
+        <p class="summary">${cart.type === 'delivery' ? `Delivery to <b>${esc(zone?.name ?? '')}</b>` : 'Pickup'} · about ${etaText(store, cart.type, cart.zoneId)} <button type="button" class="link" data-step="cart">Change</button></p>
         ${errors.length ? `<div class="hint hint--warn" role="alert"><p>${errors.map(esc).join('<br>')}</p></div>` : ''}
         <fieldset class="fset"><legend>Your details</legend>
           ${f('name', 'Name', `<input name="name" autocomplete="name" maxlength="60" value="${esc(d.name)}" required>`)}
-          ${f('phone', 'Mobile number', `<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" maxlength="16" value="${esc(d.phone)}" required>`, 'We’ll call if the rider can’t find you')}
+          ${f('phone', 'Mobile number', `<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" maxlength="16" value="${esc(d.phone)}" required>`, cart.type === 'delivery' ? 'We’ll call if the rider can’t find you' : 'We’ll call if there’s a question about your order')}
           ${
             cart.type === 'delivery'
               ? `${f('address', 'Address', `<textarea name="address" rows="2" autocomplete="street-address" maxlength="240" placeholder="House, street, block" required>${esc(d.address)}</textarea>`)}
@@ -502,10 +503,10 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
           ${f('note', 'Note for the kitchen <small>Optional</small>', `<input name="note" maxlength="300" placeholder="e.g. ring the bell twice" value="${esc(d.note)}">`)}
         </fieldset>
         <fieldset class="fset"><legend>How will you pay?</legend><div class="paycards">${pay}</div></fieldset>
-        <fieldset class="fset"><legend>Promo code</legend>
-          <div class="promo"><input name="coupon" maxlength="24" placeholder="e.g. DON10" value="${esc(cart.coupon?.code ?? '')}" autocapitalize="characters"><button type="button" class="btn btn--ghost btn--sm" data-apply>Apply</button></div>
-          ${couponMsg ? `<p class="promo__msg${q.coupon?.error ? ' is-err' : ''}">${esc(couponMsg)}</p>` : ''}
-        </fieldset>
+        <details class="promobox" ${cart.coupon || couponFail ? 'open' : ''}><summary>Have a promo code?</summary>
+          <div class="promo"><input name="coupon" maxlength="24" placeholder="Enter code" aria-label="Promo code" value="${esc(cart.coupon?.code ?? '')}" autocapitalize="characters"><button type="button" class="btn btn--ghost btn--sm" data-apply>Apply</button></div>
+          ${couponFail || q.coupon ? `<p class="promo__msg${couponFail || q.coupon?.error ? ' is-err' : ''}">${esc(couponFail || q.coupon?.error || `${q.coupon!.code} applied: you save ${$m(q.discount)}`)}</p>` : ''}
+        </details>
         ${bill(q, true)}
       </form>
       <footer class="drawer__foot">
@@ -585,40 +586,77 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     </div>`;
   }
 
+  /** redraws the drawer, keeping the scroll position and focus when it's the same step */
   function renderDrawer() {
+    const same = panel.dataset.step === step;
+    const top = same ? panel.querySelector('.drawer__body')?.scrollTop ?? 0 : 0;
+    const a = same && panel.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+    const attrs = a ? [...a.attributes].filter((x) => x.name === 'name' || (x.name.startsWith('data-') && x.name !== 'data-place')) : [];
+    const sel = attrs.map((x) => `[${x.name}="${CSS.escape(x.value)}"]`).join('') + (a?.matches('input[type=radio]') ? ':checked' : '');
     panel.innerHTML = step === 'cart' ? cartStep() : step === 'checkout' ? checkoutStep() : orderStep();
     panel.dataset.step = step;
+    const body = panel.querySelector('.drawer__body');
+    if (body) body.scrollTop = top;
+    if (attrs.length) panel.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
   }
 
   /** keeps what the customer typed when the drawer redraws */
-  function readForm() {
+  function readForm(quiet = false) {
     const form = panel.querySelector('[data-checkout]') as HTMLFormElement | null;
     if (!form) return;
     const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | null)?.value ?? '').trim();
     cart.details = { ...cart.details, name: v('name'), phone: v('phone'), address: cart.type === 'delivery' ? v('address') : cart.details.address, landmark: cart.type === 'delivery' ? v('landmark') : cart.details.landmark, note: v('note') };
     const pay = form.querySelector<HTMLInputElement>('input[name="pay"]:checked');
     if (pay) cart.payment = pay.value as 'cod' | 'wallet';
-    cart.changed();
+    if (quiet) cart.save();
+    else cart.changed();
   }
 
   async function applyCoupon(code: string) {
     code = code.trim().toUpperCase();
+    couponFail = '';
     if (!code) {
       cart.coupon = null;
-      couponMsg = '';
       return;
     }
     try {
       cart.coupon = { code, found: await be.lookupCoupon(code) };
-      const q = cart.quote();
-      couponMsg = q.coupon?.error ?? `${code} applied: you save ${$m(q.discount)}`;
     } catch {
-      couponMsg = 'Couldn’t check that code. Try again.';
+      cart.coupon = null;
+      couponFail = 'Couldn’t check that code. Try again.';
+    }
+  }
+
+  /** the menu, prices or fees may have changed since the page loaded: fetch them again just before ordering */
+  async function refreshShop() {
+    const fresh = await be.loadShop().catch(() => null);
+    if (!fresh) return; // offline: the server still checks the order
+    shop.catalog = fresh.catalog;
+    shop.content = fresh.content;
+    Object.assign(store, fresh.store);
+  }
+
+  /** Place order: the button, or Enter in the form */
+  async function submitOrder() {
+    if (placing) return;
+    placing = true;
+    try {
+      readForm(true);
+      const code = (panel.querySelector('input[name="coupon"]') as HTMLInputElement | null)?.value.trim().toUpperCase() ?? '';
+      if (code !== (cart.coupon?.code ?? '')) await applyCoupon(code);
+      if (couponFail || cart.quote().coupon?.error) {
+        placing = false;
+        renderDrawer();
+        panel.querySelector('.promobox')?.scrollIntoView({ block: 'center' });
+        return;
+      }
+      await place();
+    } finally {
+      placing = false;
     }
   }
 
   async function place() {
-    readForm();
     const d = cart.details;
     fieldErr = {};
     if (!d.name) fieldErr.name = 'Add your name';
@@ -626,13 +664,23 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     if (cart.type === 'delivery' && d.address.length < 5) fieldErr.address = 'Add your house and street';
     if (Object.keys(fieldErr).length) {
       errors = [];
+      placing = false;
       renderDrawer();
       (panel.querySelector('.field.has-err input, .field.has-err textarea') as HTMLElement | null)?.focus();
       return;
     }
-    placing = true;
+    const shown = cart.quote().total;
     renderDrawer();
     try {
+      await refreshShop();
+      const now = cart.quote();
+      if (now.total !== shown || now.errors.length) {
+        placing = false;
+        errors = [...now.errors, ...(now.total !== shown ? [`Our menu was just updated. Your new total is ${$m(now.total)}. Check it, then place your order.`] : [])];
+        renderDrawer();
+        panel.querySelector('.drawer__body')!.scrollTop = 0;
+        return;
+      }
       const r = await be.placeOrder({
         type: cart.type,
         customer: { name: d.name, phone: d.phone, ...(cart.type === 'delivery' ? { zoneId: cart.zoneId, address: d.address, landmark: d.landmark } : {}) },
@@ -650,42 +698,61 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
       }
       cart.remember({ id: r.order.id, token: r.order.token, no: r.order.no, at: r.order.createdAt });
       cart.clear();
-      couponMsg = '';
+      couponFail = '';
       openOrder(r.order.id, r.order.token, r.order);
       if (!reducedMotion) gsap.fromTo(panel.querySelector('.track__status'), { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)' });
     } catch (e) {
       placing = false;
       errors = [`We couldn’t send your order (${(e as Error).message}). Check your internet and try again, or call us.`];
       renderDrawer();
+      panel.querySelector('.drawer__body')!.scrollTop = 0;
     }
   }
 
-  function openOrder(id: string, token: string, known?: Order) {
-    order = known ?? null;
+  /* ---------- following orders: one watcher each, kept until the order is finished ---------- */
+
+  const watches = new Map<string, () => void>();
+  const known = new Map<string, Order>();
+  /** the customer is filling in their payment details: don't redraw under them */
+  const claiming = () => {
+    const f = panel.querySelector<HTMLFormElement>('[data-claim]');
+    return !!f && (f.contains(document.activeElement) || !!(f.elements.namedItem('tid') as HTMLInputElement).value || !!(f.elements.namedItem('proof') as HTMLInputElement).files?.length);
+  };
+
+  function follow(o: Order) {
+    const before = known.get(o.id);
+    known.set(o.id, o);
+    if (isOpenOrder(o) && (!liveOrder || !isOpenOrder(liveOrder) || o.createdAt >= liveOrder.createdAt)) liveOrder = o;
+    else if (liveOrder?.id === o.id) liveOrder = [...known.values()].filter(isOpenOrder).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? o;
+    const showing = drawer.open && step === 'order' && order?.id === o.id;
+    if (order?.id === o.id) order = o;
+    if (showing && (!claiming() || o.status !== before?.status)) renderDrawer();
+    if (!showing && before && before.status !== o.status)
+      toast(`Order #${o.no}: <b>${esc(statusLabel(o))}</b>`, [{ label: 'View', run: () => openOrder(o.id, o.token, o) }], 7000);
+    renderBar();
+    if (isOpenOrder(o)) {
+      if (!watches.has(o.id)) watches.set(o.id, be.watchOrder(o.id, o.token, follow));
+    } else {
+      watches.get(o.id)?.();
+      watches.delete(o.id);
+    }
+  }
+
+  function openOrder(id: string, token: string, have?: Order) {
+    order = have ?? known.get(id) ?? null;
     orderErr = '';
     history.replaceState(null, '', `#order=${id}.${token}`);
     openDrawer('order');
-    stopWatch?.();
-    stopWatch = be.watchOrder(id, token, (o) => {
-      order = o;
-      liveOrder = o;
-      if (drawer.open && step === 'order' && !panel.querySelector('[data-claim] input:focus, [data-claim] input[name="tid"]:not(:placeholder-shown)')) renderDrawer();
-      renderBar();
-    });
-    if (!known)
-      be.getOrder(id, token)
-        .then((o) => {
+    if (have) return follow(have);
+    be.getOrder(id, token)
+      .then((o) => {
+        if (o) {
           order = o;
-          if (o) liveOrder = o;
-          else orderErr = 'We can’t find that order';
-          if (step === 'order') renderDrawer();
-          renderBar();
-        })
-        .catch(() => {
-          orderErr = 'We couldn’t load your order';
-          renderDrawer();
-        });
-    else liveOrder = known;
+          follow(o);
+        } else orderErr = 'We can’t find that order';
+      })
+      .catch(() => (orderErr = 'We couldn’t load your order'))
+      .finally(() => step === 'order' && !claiming() && renderDrawer());
   }
 
   panel.addEventListener('click', async (e) => {
@@ -695,15 +762,19 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     if ('close' in b.dataset) {
       if (step === 'checkout') readForm();
       drawer.close();
-      if ('gotoMenu' in b.dataset) document.getElementById('menu')?.scrollIntoView();
+      if ('gotoMenu' in b.dataset) setTimeout(() => scrollToHash(document.querySelector('[data-lineup]') ? `#${document.querySelector('[data-lineup]')!.id}` : '#menu'), 60);
       return;
     }
     if (b.dataset.step) {
+      if (placing) return;
       if (step === 'checkout') readForm();
       const to = b.dataset.step as Step;
       if (to === 'checkout' && cart.type === 'delivery' && !cart.zoneId) {
         fieldErr = { zone: 'Choose your area so we can work out delivery' };
         renderDrawer();
+        const zone = panel.querySelector<HTMLElement>('[data-zone]');
+        zone?.scrollIntoView({ block: 'center' });
+        zone?.focus({ preventScroll: true });
         return;
       }
       step = to;
@@ -745,7 +816,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
       return;
     }
     if ('apply' in b.dataset) {
-      readForm();
+      readForm(true);
       const input = panel.querySelector('input[name="coupon"]') as HTMLInputElement;
       await applyCoupon(input.value);
       renderDrawer();
@@ -753,14 +824,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     }
     if ('place' in b.dataset) {
       e.preventDefault();
-      const code = (panel.querySelector('input[name="coupon"]') as HTMLInputElement | null)?.value.trim().toUpperCase() ?? '';
-      if (code !== (cart.coupon?.code ?? '')) await applyCoupon(code);
-      if (cart.coupon && cart.quote().coupon?.error) {
-        readForm();
-        renderDrawer();
-        return;
-      }
-      place();
+      submitOrder();
       return;
     }
     if (b.dataset.copy) {
@@ -774,16 +838,31 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
       return;
     }
     if ('again' in b.dataset && order) {
+      const missing: string[] = [];
       for (const l of order.lines) {
         const opts = Object.fromEntries(l.mods.map((m) => [optKey(m.group, m.id), m.qty]));
         if (orderable(shop.catalog, l.itemId).ok) cart.add(l.itemId, l.qty, opts, l.note ?? '');
+        else missing.push(l.name);
       }
+      history.replaceState(null, '', location.pathname + location.search);
       openDrawer('cart');
+      if (missing.length) toast(`Not available today: <b>${esc(missing.join(', '))}</b>`);
     }
+  });
+
+  // Enter applies the code when typing one, otherwise places the order
+  panel.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (e.key !== 'Enter' || t.tagName !== 'INPUT' || !t.closest('[data-checkout]')) return;
+    e.preventDefault();
+    if (t.name === 'coupon') panel.querySelector<HTMLElement>('[data-apply]')?.click();
+    else submitOrder();
   });
 
   // an error goes away as soon as the customer starts fixing it
   panel.addEventListener('input', (e) => {
+    // saved on every key, so closing the drawer or refreshing never loses what they typed
+    if (step === 'checkout') readForm(true);
     const f = (e.target as HTMLElement).closest('.field.has-err');
     const name = (e.target as HTMLInputElement).name;
     if (!f || !name) return;
@@ -807,7 +886,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
   panel.addEventListener('submit', async (e) => {
     e.preventDefault();
     const form = e.target as HTMLFormElement;
-    if (form.matches('[data-checkout]')) return place();
+    if (form.matches('[data-checkout]')) return submitOrder();
     if (!form.matches('[data-claim]') || !order) return;
     const err = form.querySelector('[data-claim-err]') as HTMLElement;
     const btn = form.querySelector('button') as HTMLButtonElement;
@@ -818,7 +897,7 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
     try {
       const proof = file ? await shrink(file, 1400, 'image/jpeg', 0.78) : undefined;
       order = await be.claimPayment(order.id, order.token, tid, proof);
-      liveOrder = order;
+      follow(order);
       renderDrawer();
     } catch (x) {
       err.hidden = false;
@@ -865,17 +944,12 @@ export function setupShopfront(cfg: ClientConfig, be: Backend, shop: ShopData): 
   const m = location.hash.match(/^#order=([\w-]+)\.(\w+)$/);
   if (m) openOrder(m[1], m[2]);
   else {
-    const last = cart.myOrders()[0];
-    // show a live order in the bar for a few hours after placing it
-    if (last && Date.now() - new Date(last.at).getTime() < 6 * 3600_000)
-      be.getOrder(last.id, last.token)
-        .then((o) => {
-          if (!o) return;
-          liveOrder = o;
-          renderBar();
-          stopWatch = be.watchOrder(o.id, o.token, (x) => ((liveOrder = x), renderBar()));
-        })
-        .catch(() => {});
+    // show live orders in the bar for a few hours after placing them
+    for (const last of cart.myOrders().slice(0, 3))
+      if (Date.now() - new Date(last.at).getTime() < 6 * 3600_000)
+        be.getOrder(last.id, last.token)
+          .then((o) => o && follow(o))
+          .catch(() => {});
   }
 
   return { cart, openItem: (id, from) => openItem(id, from), addLine };
@@ -886,9 +960,9 @@ export function dealsMarkup(cfg: ClientConfig, shop: ShopData) {
   const today = localNow(shop.store.timezone).date;
   const live = shop.content.banners.filter((b) => b.active && (!b.from || today >= b.from) && (!b.to || today <= b.to));
   const s = storeState(shop.store);
-  const eta = etaMins(shop.store, 'delivery', shop.store.zones[0]?.id);
+  const eta = etaText(shop.store, 'delivery', shop.store.zones[0]?.id);
   const chip = s.open
-    ? `<span class="openchip is-open"><i></i>Open now · ${shop.store.orderTypes.delivery ? `delivery in about ${eta}–${eta + 20} min` : 'pickup only'}</span>`
+    ? `<span class="openchip is-open"><i></i>Open now · ${shop.store.orderTypes.delivery ? `delivery in about ${eta}` : 'pickup only'}</span>`
     : `<span class="openchip"><i></i>Closed · ${esc(s.message)}</span>`;
   return `
     <div class="shopbar">${chip}${shop.content.announcement ? `<p class="announce">${esc(shop.content.announcement)}</p>` : ''}</div>
