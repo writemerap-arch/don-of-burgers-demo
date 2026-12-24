@@ -401,9 +401,13 @@ export function visit(cfg: ClientConfig) {
       </header>
       <div class="visit__grid">
         <div class="visit__map" data-reveal>
-          <iframe title="Map to ${esc(cfg.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          ${
+            v.mapQuery
+              ? `<iframe title="Map to ${esc(cfg.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
             src="https://www.google.com/maps?q=${encodeURIComponent(v.mapQuery)}&output=embed"></iframe>
-          <a class="btn btn--solid btn--sm visit__dir" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapQuery)}">Get directions</a>
+          <a class="btn btn--solid btn--sm visit__dir" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapQuery)}">Get directions</a>`
+              : `<div class="visit__sample" role="img" aria-label="Sample map"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg><p>Sample map</p></div>`
+          }
         </div>
         <div class="visit__info">
           <div class="panel" data-reveal>

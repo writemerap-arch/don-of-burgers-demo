@@ -94,7 +94,7 @@ export function renderSettings(ctx: Ctx, el: HTMLElement) {
         <h2>Contact</h2>
         <div class="a-form2">
           <label class="a-field"><span>Phone as shown</span><input name="phone" value="${esc(s.phone)}"></label>
-          <label class="a-field"><span>Phone to dial</span><input name="tel" value="${esc(s.tel)}" placeholder="+92533520525"></label>
+          <label class="a-field"><span>Phone to dial</span><input name="tel" value="${esc(s.tel)}" placeholder="+92530000000"></label>
           <label class="a-field"><span>WhatsApp number <small>customers can message you about an order</small></span><input name="whatsapp" value="${esc(s.whatsapp)}" placeholder="0300 1234567"></label>
         </div>
         <button class="a-btn a-btn--brand">Save</button>

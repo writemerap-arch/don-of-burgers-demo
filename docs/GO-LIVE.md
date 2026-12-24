@@ -36,7 +36,8 @@ If it mentions the `gd` extension or an old PHP version: hPanel → **Advanced �
 
 The live build leaves out the made-up demo values. Check these with the owner:
 
-- **Delivery areas:** the 7 Gujrat areas, fees and minimums are still guesses
+- **Phone, address, map and reviews:** all made up. Phone and WhatsApp are in Settings → Contact; the address, map, header number and reviews are in `clients/don-of-burgers/config.ts` (`ordering`, `hero.ctas`, `visit`, `reviews`), then build again
+- **Delivery areas:** the 7 areas, fees and minimums are made up
 - **Payments:** only cash on delivery is on. Add the JazzCash or Easypaisa account and QR, then switch wallet payments on
 - **Opening hours:** orders are only taken during them (every day to 12:30 AM). Check them
 - **WhatsApp number, riders, promo codes:** empty until you add them

@@ -3,13 +3,11 @@ import logo from './assets/logo.svg?raw';
 import mascot from './assets/mascot.svg?raw';
 
 /**
- * DON OF BURGERS · Gujrat, Pakistan
+ * DOCTOR OF BURGERS (sample restaurant: phone, address, areas and reviews are made up)
  * Research sources and the list of things to confirm with the owner: ./research.md
  * Open the site with ?review to highlight every field marked `verify`.
  */
 
-const photos = import.meta.glob('./assets/photos/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const photo = (name: string) => photos[`./assets/photos/${name}.jpg`];
 // 3D renders of each burger, modelled from their 2019 posters or the menu description (scripts/burger-film)
 const renders = import.meta.glob('./assets/film/*.{webp,webm,mp4}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const render = (name: string) => renders[`./assets/film/${name}.webp`];
@@ -34,13 +32,13 @@ const config: ClientConfig = {
   // Sampled from their logo + menu posters
   themeOverrides: { primary: '#faac14', accent: '#db131e', highlight: '#ffe14d' },
   meta: {
-    title: 'Doctor of Burgers · #TheRealBurgers · Gujrat',
-    description: 'Stacked-high beef and crispy chicken burgers on Old GT Road, Gujrat. The Chief Surgeon, the Double Dose Zinger, Dr. Smokey and the rest of the staff.',
+    title: 'Doctor of Burgers · Burger City',
+    description: 'Stacked-high beef and crispy chicken burgers, delivered hot. The Chief Surgeon, the Double Dose Zinger, Dr. Smokey and the rest of the staff.',
   },
   logo: { svg: logo, alt: 'Doctor of Burgers (DOB)' },
   mascot,
   currency: 'PKR',
-  hashtags: ['#TheRealBurgers', '#SupportYourLocalBusiness'],
+  hashtags: ['#DoctorsOrders', '#EatLocal'],
   sections: ['hero', 'anatomy', 'signatures', 'showcase', 'menu', 'reviews', 'visit'],
   showcase: {
     item: 'the-godfather',
@@ -71,15 +69,15 @@ const config: ClientConfig = {
   ),
 
   hero: {
-    eyebrow: 'Doctor of Burgers · Gujrat',
+    eyebrow: 'Doctor of Burgers · Burger City',
     headline: ['The Doctor', 'will feed', 'you now.'],
     sub: 'Stacked-high beef, crispy zinger chicken and sauces made the Doctor’s way. Every burger comes with fries. Doctor’s orders.',
     ctas: [
       { label: 'Order online', href: '#menu', style: 'solid' },
-      { label: 'Call to order', href: 'tel:+92533520525', style: 'ghost' },
+      { label: 'Call to order', href: 'tel:+920000000000', style: 'ghost' },
     ],
     burger: 'the-godfather',
-    marquee: ['#TheRealBurgers', 'Every burger served with fries', '#SupportYourLocalBusiness', 'Dine-in · Takeaway · Delivery', 'Open till 12:30 AM'],
+    marquee: ['#DoctorsOrders', 'Every burger served with fries', '#EatLocal', 'Dine-in · Takeaway · Delivery', 'Open till 12:30 AM'],
   },
 
   anatomy: {
@@ -244,7 +242,7 @@ const config: ClientConfig = {
         name: 'Sides',
         layout: 'list',
         items: [
-          { id: 'jalapeno-cheese-balls', name: 'Jalapeño Cheese Balls', price: 399, groups: ['sauces', 'drink'], photo: photo('jalapeno-cheese-balls'), heat: 1 },
+          { id: 'jalapeno-cheese-balls', name: 'Jalapeño Cheese Balls', price: 399, groups: ['sauces', 'drink'], heat: 1 },
           { id: 'chicken-tender-shots', name: 'Chicken Tender Shots', price: 399, groups: ['sauces', 'drink'] },
           { id: 'nuggets-fries-6', name: 'Nuggets & Fries (6 pc)', price: 450, groups: ['sauces', 'drink'] },
           { id: 'nuggets-fries-12', name: 'Nuggets & Fries (12 pc)', price: 699, groups: ['sauces', 'drink'] },
@@ -289,8 +287,8 @@ const config: ClientConfig = {
 
   ordering: {
     mode: 'call',
-    phone: '053-3520525',
-    tel: '+92533520525',
+    phone: '0000-0000000',
+    tel: '+920000000000',
     note: 'Takeaway and delivery orders by phone',
   },
 
@@ -307,15 +305,15 @@ const config: ClientConfig = {
       orderTypes: { delivery: true, pickup: true },
       prepMins: 20,
       busyExtraMins: 15,
-      // areas, fees and minimums are placeholders: confirm with the owner (research.md)
+      // areas, fees and minimums are made up: the owner sets the real ones in Admin → Settings
       zones: [
-        { id: 'gt-road', name: 'GT Road & Servis Colony', fee: 100, minOrder: 500, etaMins: 15 },
-        { id: 'kutchery', name: 'Kutchery Chowk & Rehman Shaheed Road', fee: 150, minOrder: 700, etaMins: 20 },
-        { id: 'model-town', name: 'Model Town', fee: 150, minOrder: 700, etaMins: 20 },
-        { id: 'shadman', name: 'Shadman Colony', fee: 150, minOrder: 700, etaMins: 20 },
-        { id: 'bhimber-road', name: 'Bhimber Road', fee: 200, minOrder: 900, etaMins: 25 },
-        { id: 'jalalpur-road', name: 'Jalalpur Jattan Road', fee: 200, minOrder: 1000, etaMins: 30 },
-        { id: 'uog', name: 'University of Gujrat (Hafiz Hayat)', fee: 250, minOrder: 1000, etaMins: 35 },
+        { id: 'gt-road', name: 'City Centre', fee: 100, minOrder: 500, etaMins: 15 },
+        { id: 'kutchery', name: 'Market Road', fee: 150, minOrder: 700, etaMins: 20 },
+        { id: 'model-town', name: 'North Side', fee: 150, minOrder: 700, etaMins: 20 },
+        { id: 'shadman', name: 'South Side', fee: 150, minOrder: 700, etaMins: 20 },
+        { id: 'bhimber-road', name: 'East End', fee: 200, minOrder: 900, etaMins: 25 },
+        { id: 'jalalpur-road', name: 'West End', fee: 200, minOrder: 1000, etaMins: 30 },
+        { id: 'uog', name: 'University', fee: 250, minOrder: 1000, etaMins: 35 },
       ],
       freeDeliveryOver: 3000,
       tax: { label: 'GST', rate: 0, inclusive: true },
@@ -334,11 +332,11 @@ const config: ClientConfig = {
     },
     content: {
       upsell: ['soft-drink', 'regular-fries', 'jalapeno-cheese-balls'],
-      announcement: live ? 'Cash on delivery across Gujrat' : 'Cash on delivery across Gujrat · JazzCash and Easypaisa accepted',
+      announcement: live ? 'Cash on delivery across town' : 'Cash on delivery across town · JazzCash and Easypaisa accepted',
       banners: [
         { id: 'godfather', title: 'The Chief Surgeon', sub: 'Double beef, double cheese, a crispy onion ring. Head of the burger ward.', image: render('the-godfather'), itemId: 'the-godfather', cta: 'Order the Chief', active: true },
         { id: 'build', title: 'Write your own prescription', sub: 'Stack patties, cheese and sauces on The Intern.', image: render('chota-don'), itemId: 'chota-don', cta: 'Start building', active: true },
-        { id: 'late', title: 'Open till 12:30 AM', sub: 'Late-night cravings, delivered across Gujrat.', image: render('don-montana'), active: true },
+        { id: 'late', title: 'Open till 12:30 AM', sub: 'Late-night cravings, delivered across town.', image: render('don-montana'), active: true },
       ],
     },
     private: {
@@ -348,26 +346,25 @@ const config: ClientConfig = {
     },
   },
 
+  // samples, and labelled as samples on the page: swap in real reviews with the customers' names
   reviews: {
-    kicker: 'Word on the street',
+    kicker: 'Sample reviews',
     title: 'What people say',
     items: [
-      // two more named burgers by their old names; left out rather than changing people's words
-      { quote: 'Good burgers with very good presentation. One of the best burgers in town.', author: 'Saad D.' },
-      { quote: 'Food and price won our hearts!', author: 'Awais A.' },
-      { quote: 'Prices are rising but it is still worth it.', author: 'Saad D.' },
+      { quote: 'The Chief Surgeon needs two hands and a plan. Worth it.', author: 'Sample review' },
+      { quote: 'Hot, on time, and the fries were still crisp.', author: 'Sample review' },
+      { quote: 'The Double Dose Zinger is all crunch. Ordering again on Friday.', author: 'Sample review' },
+      { quote: 'Built my own with extra cheese. Doctor’s orders.', author: 'Sample review' },
     ],
   },
 
   visit: {
     kicker: 'The clinic',
     title: 'Come see the Doctor',
-    address: ['Old GT Road, opp. Servis Industries', 'Near Service Colony, next to Faran Marriage Hall', 'Gujrat, Punjab 50700'],
-    mapQuery: 'Old GT Road, Servis Industries, Gujrat',
-    phones: [
-      { label: 'Orders & bookings', display: '053-3520525', tel: '+92533520525', verify: 'From their menu posters (2019)' },
-      { label: 'Alt. number', display: '053-3724744', tel: '+92533724744', verify: 'From an online directory; confirm which number is current' },
-    ],
+    // made up: nobody lives or answers here
+    address: ['Shop 1, Sample Street', 'Burger City 00000'],
+    mapQuery: '',
+    phones: [{ label: 'Orders & bookings', display: '0000-0000000', tel: '+920000000000' }],
     hours: [
       { day: 'Monday', open: '1:00 PM', close: '12:30 AM' },
       { day: 'Tuesday', open: '1:00 PM', close: '12:30 AM' },
@@ -383,7 +380,7 @@ const config: ClientConfig = {
   demo: {
     by: 'Abdullah Khan',
     contact: 'https://writemerap-arch.github.io/portfolio/#contact',
-    note: 'Concept website made for Doctor of Burgers. This is not the official site.',
+    note: 'Concept website. The phone number, address and reviews are samples.',
   },
 };
 

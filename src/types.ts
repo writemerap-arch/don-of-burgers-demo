@@ -190,7 +190,7 @@ export interface ClientConfig {
   ordering: {
     mode: 'call' | 'whatsapp';
     phone: string; // display form
-    tel: string; // dialable, e.g. +92533520525
+    tel: string; // dialable, e.g. +92530000000
     note?: string;
   };
   reviews: { kicker: string; title: string; items: { quote: string; author: string }[] };
@@ -198,6 +198,7 @@ export interface ClientConfig {
     kicker: string;
     title: string;
     address: string[];
+    /** what to search on Google Maps; empty shows a sample map instead */
     mapQuery: string;
     phones: { label: string; display: string; tel: string; verify?: string }[];
     hours: { day: string; open: string; close: string }[];
