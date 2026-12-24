@@ -135,8 +135,8 @@ export function signatures(cfg: ClientConfig) {
             <figure class="evidence__shot${i === 0 ? ' is-first' : ''}" data-i="${i}">
               <span class="evidence__tape" aria-hidden="true"></span>
               ${it.photo ? `<img src="${it.photo}" alt="${esc(it.name)}">` : `<div class="evidence__ph">${esc(initials(it.name))}</div>`}
-              <figcaption>Exhibit ${String(i + 1).padStart(2, '0')} · ${esc(it.name)}</figcaption>
-              ${it.photo ? `<button class="evidence__view" data-view="${it.id}">View the evidence</button>` : ''}
+              <figcaption>${esc(s.photoLabel ?? 'Exhibit')} ${String(i + 1).padStart(2, '0')} · ${esc(it.name)}</figcaption>
+              ${it.photo ? `<button class="evidence__view" data-view="${it.id}">${esc(s.photoButton ?? 'View the evidence')}</button>` : ''}
             </figure>`,
             )
             .join('')}
@@ -197,7 +197,7 @@ export function showcase(cfg: ClientConfig) {
       </div>
 
       <ol class="showcase__steps" aria-hidden="true">
-        <li data-step="0">The Boss</li><li data-step="1">Anatomy</li><li data-step="2">Built</li><li data-step="3">Yours</li>
+        <li data-step="0">Whole</li><li data-step="1">Anatomy</li><li data-step="2">Built</li><li data-step="3">Yours</li>
       </ol>
 
       <div class="showcase__outro">
@@ -411,7 +411,7 @@ export function visit(cfg: ClientConfig) {
             <address>${v.address.map(esc).join('<br>')}</address>
           </div>
           <div class="panel" data-reveal>
-            <h3 class="panel__title">Call the Family</h3>
+            <h3 class="panel__title">Call the kitchen</h3>
             ${v.phones
               .map((p) => `<a class="phone" href="tel:${p.tel}"${verify(p.verify)}><small>${esc(p.label)}</small>${esc(p.display)}</a>`)
               .join('')}

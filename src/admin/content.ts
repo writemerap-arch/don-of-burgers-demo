@@ -67,7 +67,7 @@ export function renderContent(ctx: Ctx, el: HTMLElement) {
       extra: id ? '<button class="a-btn a-btn--danger a-mr-auto" value="delete" formnovalidate>Delete</button>' : '',
       body: `<div class="a-form2">
         <div class="a-field a-span2"><span>Picture</span><div class="a-photo a-photo--wide"><img data-ph src="${esc(image)}" alt="" ${image ? '' : 'hidden'}><div><input type="file" accept="image/*" data-file><p class="a-muted" data-upmsg>A wide photo or your printed poster. It’s shrunk for you.</p></div></div></div>
-        <label class="a-field a-span2"><span>Headline</span><input name="title" required maxlength="50" value="${esc(b.title)}" placeholder="e.g. Godfather Friday"></label>
+        <label class="a-field a-span2"><span>Headline</span><input name="title" required maxlength="50" value="${esc(b.title)}" placeholder="e.g. Friday feast"></label>
         <label class="a-field a-span2"><span>Line under it <small>optional</small></span><input name="sub" maxlength="120" value="${esc(b.sub ?? '')}"></label>
         <label class="a-field"><span>Button opens</span><select name="itemId"><option value="">No button</option>${items().map((it) => `<option value="${it.id}" ${it.id === b.itemId ? 'selected' : ''}>${esc(it.name)}</option>`).join('')}</select></label>
         <label class="a-field"><span>Button text</span><input name="cta" maxlength="24" value="${esc(b.cta ?? '')}" placeholder="Order now"></label>

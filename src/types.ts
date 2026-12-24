@@ -111,6 +111,8 @@ export interface BuilderConfig {
   sub: string;
   /** menu item id; its option groups are the builder's choices */
   item: string;
+  /** last line of the printed ticket */
+  ticketFoot?: string;
   verify?: string;
 }
 
@@ -174,7 +176,7 @@ export interface ClientConfig {
     marquee: string[];
   };
   anatomy: { kicker: string; title: string; sub: string; callouts: Callout[] };
-  signatures: { kicker: string; title: string; ids: string[]; navLabel?: string };
+  signatures: { kicker: string; title: string; ids: string[]; navLabel?: string; /** word before each photo's number (Exhibit) */ photoLabel?: string; /** text of the close-up button */ photoButton?: string };
   menu: {
     kicker: string;
     title: string;

@@ -23,7 +23,7 @@ export function builderMarkup(cfg: ClientConfig, catalog: Catalog) {
         <div class="ticket__head"><span>Order ticket</span><span>Nº <b data-ticket-no>0001</b></span></div>
         <ul class="ticket__lines" data-ticket-lines></ul>
         <div class="ticket__total"><span>Total</span><b data-ticket-total>${money(cfg, item.price)}</b></div>
-        <p class="ticket__foot">Respect the Family</p>
+        ${b.ticketFoot ? `<p class="ticket__foot">${esc(b.ticketFoot)}</p>` : ''}
       </div>
     </div>
     <div class="builder__panel">

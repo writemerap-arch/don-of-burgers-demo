@@ -35,7 +35,7 @@ const config: ClientConfig = {
   themeOverrides: { primary: '#faac14', accent: '#db131e', highlight: '#ffe14d' },
   meta: {
     title: 'Doctor of Burgers · #TheRealBurgers · Gujrat',
-    description: 'Stacked-high beef and crispy chicken burgers on Old GT Road, Gujrat. The Godfather, Don of Zingoo, Smokey Brando and the rest of the Family.',
+    description: 'Stacked-high beef and crispy chicken burgers on Old GT Road, Gujrat. The Chief Surgeon, the Double Dose Zinger, Dr. Smokey and the rest of the staff.',
   },
   logo: { svg: logo, alt: 'Doctor of Burgers (DOB)' },
   mascot,
@@ -53,8 +53,8 @@ const config: ClientConfig = {
       { title: 'Cheese & beef', note: 'The second patty' },
       { title: 'Tomato, sauce & bun', note: 'Toasted to hold it all' },
     ],
-    kicker: 'Exhibit B · In 3D',
-    title: 'Take the Boss apart',
+    kicker: 'Chart B · In 3D',
+    title: 'Open up the Chief',
     sub: 'Scroll and it comes apart, layer by layer. Drag it to turn it around.',
     verify: 'A 3D render based on their Godfather poster. Check the layers and their order with the owner',
   },
@@ -72,8 +72,8 @@ const config: ClientConfig = {
 
   hero: {
     eyebrow: 'Doctor of Burgers · Gujrat',
-    headline: ['An offer', 'your hunger', "can't refuse."],
-    sub: 'Stacked-high beef, crispy Zingoo chicken and sauces made the Doctor’s way. Every burger comes with fries. Respect the Family.',
+    headline: ['The Doctor', 'will feed', 'you now.'],
+    sub: 'Stacked-high beef, crispy zinger chicken and sauces made the Doctor’s way. Every burger comes with fries. Doctor’s orders.',
     ctas: [
       { label: 'Order online', href: '#menu', style: 'solid' },
       { label: 'Call to order', href: 'tel:+92533520525', style: 'ghost' },
@@ -83,37 +83,40 @@ const config: ClientConfig = {
   },
 
   anatomy: {
-    kicker: 'Exhibit A',
-    title: 'Every Don has a code',
-    sub: 'Scroll to build The Godfather, one layer at a time. No shortcuts, no excuses.',
+    kicker: 'Chart A',
+    title: 'How the Doctor operates',
+    sub: 'Scroll to build The Chief Surgeon, one layer at a time. No shortcuts, no excuses.',
     // y = height on the finished burger, at = scroll position where that layer lands (both printed by film.py)
     callouts: [
       { y: 0.83, at: 0.09, side: 'left', title: 'Bun & house sauce', note: 'Toasted, sauced, lettuce on top' },
       { y: 0.71, at: 0.26, side: 'left', title: 'Tomato, then beef', note: 'The first of two patties' },
       { y: 0.615, at: 0.43, side: 'left', title: 'Crispy onion ring', note: 'Right through the middle' },
-      { y: 0.515, at: 0.685, side: 'left', title: 'Double beef, double cheese', note: 'Because he’s the boss' },
+      { y: 0.515, at: 0.685, side: 'left', title: 'Double beef, double cheese', note: 'Because he’s the chief' },
       { y: 0.435, at: 0.77, side: 'left', title: 'Nacho crunch', note: 'The bit you hear' },
-      { y: 0.32, at: 0.86, side: 'left', title: 'Golden bun', note: 'Seals the deal' },
+      { y: 0.32, at: 0.86, side: 'left', title: 'Golden bun', note: 'And it’s ready to serve' },
     ],
   },
 
   signatures: {
-    kicker: 'Meet the Family',
-    navLabel: 'The Family',
+    kicker: 'Meet the staff',
+    navLabel: 'The Staff',
+    photoLabel: 'File',
+    photoButton: 'Take a closer look',
     title: 'Six names you need to know',
     ids: ['the-godfather', 'don-of-zingoo', 'smokey-brando', 'don-montana', 'juicy-joe', 'premium-zingoo'],
   },
 
   menu: {
-    kicker: 'The Books',
+    kicker: 'The prescription pad',
     title: 'The full menu',
     sub: 'Every burger comes with fries. Tap a burger to add extras and sauces, then order online for delivery or pickup. Cash on delivery.',
     builder: {
-      kicker: 'Make your own Don',
+      kicker: 'Write your own prescription',
       title: 'Build it your way',
-      sub: 'Start with a Chota Don and stack it up. Every extra is priced from the menu, and your ticket prints as you go.',
+      sub: 'Start with The Intern and stack it up. Every extra is priced from the menu, and your ticket prints as you go.',
       item: 'chota-don',
-      verify: 'Built from their Extras prices on top of the Chota Don. Confirm they accept custom builds',
+      ticketFoot: 'Doctor’s orders',
+      verify: 'Built from their Extras prices on top of The Intern (their Chota Don). Confirm they accept custom builds',
     },
     // Options a customer can add to an item. Prices are from their Extras, Sauces and Drinks lists.
     groups: [
@@ -157,57 +160,58 @@ const config: ClientConfig = {
         blurb: 'All burgers served with fries',
         layout: 'cards',
         items: [
+          // ids stay as they were: orders, photos and films are filed under them
           {
-            id: 'the-godfather', name: 'The Godfather', alias: 'The boss of the family', price: 850, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
+            id: 'the-godfather', name: 'The Chief Surgeon', alias: 'Head of the burger ward', price: 850, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Double beef patties, double cheese, crispy onion ring, nacho crunch, lettuce, tomato and house cheese sauce.',
             photo: render('the-godfather'), photoCredit: '3D render', tags: ['Best seller', 'Beef'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
-            id: 'don-of-zingoo', name: 'Don of Zingoo', alias: 'The heavyweight', price: 850, featured: true, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
+            id: 'don-of-zingoo', name: 'Double Dose Zinger', alias: 'Twice the crunch', price: 850, featured: true, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Two crispy zinger fillets stacked with cheese, jalapeños, lettuce and spicy mayo.',
             photo: render('don-of-zingoo'), photoCredit: '3D render', tags: ['Chicken', 'Double'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
-            id: 'the-django', name: 'The Django', alias: 'Unchained', price: 1099, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
-            desc: 'The biggest order on the books: crispy chicken, double cheese, onion ring, jalapeños and smokey BBQ sauce.',
+            id: 'the-django', name: 'The Emergency', alias: 'Code red hunger', price: 1099, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
+            desc: 'The biggest order on the menu: crispy chicken, double cheese, onion ring, jalapeños and smokey BBQ sauce.',
             photo: render('the-django'), photoCredit: '3D render', tags: ['Chicken', 'XL'],
             verify: 'No photo or description found online; one directory lists it as chicken. Get the recipe and a photo. Photo and video are 3D renders: replace with real ones',
           },
           {
-            id: 'smokey-brando', name: 'Smokey Brando', alias: 'Makes you an offer', price: 650, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
+            id: 'smokey-brando', name: 'Dr. Smokey', alias: 'Smooth bedside manner', price: 650, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, cheese, fresh tomato and a crispy onion ring, finished with smokey BBQ sauce.',
             photo: render('smokey-brando'), photoCredit: '3D render', tags: ['Beef', 'Smokey'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
-            id: 'don-montana', name: 'Don Montana', alias: 'Say hello to my little jalapeño', price: 650, featured: true, heat: 3, groups: ['patties', 'extras', 'sauces', 'drink'],
+            id: 'don-montana', name: 'Jalapeño Jab', alias: 'You’ll feel a little sting', price: 650, featured: true, heat: 3, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty and cheese under a pile of jalapeños, with garlic mayo and a BBQ drizzle.',
             photo: render('don-montana'), photoCredit: '3D render', tags: ['Beef', 'Hot'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
-            id: 'don-carlo', name: 'Don Carlo', alias: 'The smooth operator', price: 699, heat: 0, groups: ['patties', 'extras', 'sauces', 'drink'],
+            id: 'don-carlo', name: 'The Specialist', alias: 'Mushrooms, by referral only', price: 699, heat: 0, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, melted cheese, sautéed mushrooms and Italian cheese sauce.',
             photo: render('don-carlo'), photoCredit: '3D render', tags: ['Beef', 'Mushroom'],
             verify: 'Description is a placeholder (no details online). Get the real recipe and a photo. Photo and video are 3D renders: replace with real ones',
           },
           {
-            id: 'juicy-joe', name: 'Juicy Joe', alias: 'Talks with his mouth full', price: 650, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
+            id: 'juicy-joe', name: 'Juicy Checkup', alias: 'Open wide', price: 650, featured: true, heat: 1, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Beef patty, cheese, tomato, a crispy fried topper and creamy garlic mayo, finished with a jalapeño on top.',
             photo: render('juicy-joe'), photoCredit: '3D render', tags: ['Beef'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
-            id: 'premium-zingoo', name: 'Premium Zingoo', alias: 'The made man', price: 570, featured: true, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
+            id: 'premium-zingoo', name: 'Zinger Prescription', alias: 'Take one with fries', price: 570, featured: true, heat: 2, groups: ['patties', 'extras', 'sauces', 'drink'],
             desc: 'Crispy zinger fillet, cheese, lettuce and spicy mayo.',
             photo: render('premium-zingoo'), photoCredit: '3D render', tags: ['Chicken'],
             verify: 'Ingredients read from their poster photo; confirm the exact recipe. Photo and video are 3D renders: replace with real ones',
           },
           {
-            id: 'chota-don', name: 'Chota Don', alias: 'The little boss', price: 400, heat: 0, groups: ['patties', 'extras', 'sauces', 'drink'],
-            desc: 'The Don’s junior: a single beef patty, cheese and house sauce.',
+            id: 'chota-don', name: 'The Intern', alias: 'Small, but learning fast', price: 400, heat: 0, groups: ['patties', 'extras', 'sauces', 'drink'],
+            desc: 'The Doctor’s junior: a single beef patty, cheese and house sauce.',
             photo: render('chota-don'), photoCredit: '3D render', tags: ['Beef', 'Value'],
             verify: 'Description is a placeholder. Confirm the recipe. Photo and video are 3D renders: replace with real ones',
           },
@@ -232,13 +236,12 @@ const config: ClientConfig = {
           { id: 'smokey-fries', name: 'Smokey Fries', price: 420, groups: ['sauces', 'drink'] },
           { id: 'garlic-mayo-fries', name: 'Garlic Mayo Fries', price: 420, groups: ['sauces', 'drink'] },
           { id: 'dynamite-fries', name: 'Dynamite Fries', price: 420, groups: ['sauces', 'drink'], heat: 2 },
-          { id: 'dons-loaded-fries', name: "Don's Loaded Fries", price: 499, groups: ['sauces', 'drink'], tags: ['Loaded'] },
+          { id: 'dons-loaded-fries', name: 'Doctor’s Loaded Fries', price: 499, groups: ['sauces', 'drink'], tags: ['Loaded'] },
         ],
       },
       {
         id: 'siders',
-        name: 'Side jobs',
-        blurb: 'Siders',
+        name: 'Sides',
         layout: 'list',
         items: [
           { id: 'jalapeno-cheese-balls', name: 'Jalapeño Cheese Balls', price: 399, groups: ['sauces', 'drink'], photo: photo('jalapeno-cheese-balls'), heat: 1 },
@@ -333,32 +336,31 @@ const config: ClientConfig = {
       upsell: ['soft-drink', 'regular-fries', 'jalapeno-cheese-balls'],
       announcement: live ? 'Cash on delivery across Gujrat' : 'Cash on delivery across Gujrat · JazzCash and Easypaisa accepted',
       banners: [
-        { id: 'godfather', title: 'The Godfather', sub: 'Double beef, double cheese, a crispy onion ring. The boss of the family.', image: render('the-godfather'), itemId: 'the-godfather', cta: 'Order the boss', active: true },
-        { id: 'build', title: 'Make your own Don', sub: 'Stack patties, cheese and sauces on a Chota Don.', image: render('chota-don'), itemId: 'chota-don', cta: 'Start building', active: true },
+        { id: 'godfather', title: 'The Chief Surgeon', sub: 'Double beef, double cheese, a crispy onion ring. Head of the burger ward.', image: render('the-godfather'), itemId: 'the-godfather', cta: 'Order the Chief', active: true },
+        { id: 'build', title: 'Write your own prescription', sub: 'Stack patties, cheese and sauces on The Intern.', image: render('chota-don'), itemId: 'chota-don', cta: 'Start building', active: true },
         { id: 'late', title: 'Open till 12:30 AM', sub: 'Late-night cravings, delivered across Gujrat.', image: render('don-montana'), active: true },
       ],
     },
     private: {
       blockedPhones: [],
-      coupons: live ? [] : [{ code: 'DON10', kind: 'percent', value: 10, minSubtotal: 1500, cap: 300, active: true, maxUses: 0, used: 0 }],
+      coupons: live ? [] : [{ code: 'DOC10', kind: 'percent', value: 10, minSubtotal: 1500, cap: 300, active: true, maxUses: 0, used: 0 }],
       riders: live ? [] : ['Rider 1', 'Rider 2'],
     },
   },
 
   reviews: {
     kicker: 'Word on the street',
-    title: 'The family talks',
+    title: 'What people say',
     items: [
-      { quote: 'I tried almost the entire menu… the taste is outstanding. The Godfather and Don of Zingoo are just wow.', author: 'Asad W.' },
+      // two more named burgers by their old names; left out rather than changing people's words
       { quote: 'Good burgers with very good presentation. One of the best burgers in town.', author: 'Saad D.' },
       { quote: 'Food and price won our hearts!', author: 'Awais A.' },
-      { quote: 'The Godfather was a bit much for a normal person to finish.', author: 'Ibsaam A.' },
       { quote: 'Prices are rising but it is still worth it.', author: 'Saad D.' },
     ],
   },
 
   visit: {
-    kicker: 'The hideout',
+    kicker: 'The clinic',
     title: 'Come see the Doctor',
     address: ['Old GT Road, opp. Servis Industries', 'Near Service Colony, next to Faran Marriage Hall', 'Gujrat, Punjab 50700'],
     mapQuery: 'Old GT Road, Servis Industries, Gujrat',

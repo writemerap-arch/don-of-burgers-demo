@@ -103,7 +103,7 @@ check('checkout: applying a promo keeps your place and says what you save', asyn
   await toCheckout(p);
   const s = p.locator('.promobox:not([open]) summary');
   if (await s.count()) await s.click();
-  await p.fill('input[name=coupon]', 'don10');
+  await p.fill('input[name=coupon]', 'doc10');
   const b = p.locator('.drawer__body');
   await b.evaluate((e) => (e.scrollTop = 9999));
   const before = await b.evaluate((e) => e.scrollTop);
@@ -127,7 +127,7 @@ check('checkout: Enter in the promo box applies the code, not the order', async 
   await toCheckout(p);
   const s = p.locator('.promobox:not([open]) summary');
   if (await s.count()) await s.click();
-  await p.fill('input[name=coupon]', 'DON10');
+  await p.fill('input[name=coupon]', 'DOC10');
   await p.locator('input[name=coupon]').press('Enter');
   await wait(p, 900);
   assert((await orders(p)).length === 0, 'the order was placed');
@@ -277,7 +277,7 @@ check('order again says what is not available', async (ctx) => {
   await p.waitForFunction(() => !document.body.classList.contains('is-loading'));
   await p.locator('[data-again]').click();
   await wait(p, 500);
-  assert((await p.locator('.toast').allTextContents()).join(' ').includes('Chota Don'), 'Chota Don silently left out');
+  assert((await p.locator('.toast').allTextContents()).join(' ').includes('The Intern'), 'The Intern silently left out');
 });
 
 check('wallet: a status update never wipes a half-typed transaction ID', async (ctx) => {
