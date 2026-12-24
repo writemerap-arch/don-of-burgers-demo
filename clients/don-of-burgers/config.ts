@@ -29,15 +29,15 @@ const live = import.meta.env.VITE_BACKEND === 'php';
 
 const config: ClientConfig = {
   slug: 'don-of-burgers',
-  name: 'Don of Burgers',
+  name: 'Doctor of Burgers',
   theme: 'mafia-street',
   // Sampled from their logo + menu posters
   themeOverrides: { primary: '#faac14', accent: '#db131e', highlight: '#ffe14d' },
   meta: {
-    title: 'Don of Burgers · #TheRealBurgers · Gujrat',
+    title: 'Doctor of Burgers · #TheRealBurgers · Gujrat',
     description: 'Stacked-high beef and crispy chicken burgers on Old GT Road, Gujrat. The Godfather, Don of Zingoo, Smokey Brando and the rest of the Family.',
   },
-  logo: { svg: logo, alt: 'Don of Burgers (DOB)' },
+  logo: { svg: logo, alt: 'Doctor of Burgers (DOB)' },
   mascot,
   currency: 'PKR',
   hashtags: ['#TheRealBurgers', '#SupportYourLocalBusiness'],
@@ -71,9 +71,9 @@ const config: ClientConfig = {
   ),
 
   hero: {
-    eyebrow: 'Don of Burgers · Gujrat',
+    eyebrow: 'Doctor of Burgers · Gujrat',
     headline: ['An offer', 'your hunger', "can't refuse."],
-    sub: 'Stacked-high beef, crispy Zingoo chicken and sauces made the Don’s way. Every burger comes with fries. Respect the Family.',
+    sub: 'Stacked-high beef, crispy Zingoo chicken and sauces made the Doctor’s way. Every burger comes with fries. Respect the Family.',
     ctas: [
       { label: 'Order online', href: '#menu', style: 'solid' },
       { label: 'Call to order', href: 'tel:+92533520525', style: 'ghost' },
@@ -321,8 +321,8 @@ const config: ClientConfig = {
         // off in the live build until the owner adds the real accounts in Admin → Settings
         wallet: !live,
         accounts: live ? [] : [
-          { id: 'jazzcash', provider: 'JazzCash', title: 'Don of Burgers (demo)', number: '0000 0000000' },
-          { id: 'easypaisa', provider: 'Easypaisa', title: 'Don of Burgers (demo)', number: '0000 0000000' },
+          { id: 'jazzcash', provider: 'JazzCash', title: 'Doctor of Burgers (demo)', number: '0000 0000000' },
+          { id: 'easypaisa', provider: 'Easypaisa', title: 'Doctor of Burgers (demo)', number: '0000 0000000' },
         ],
         walletTimeoutMins: 30,
       },
@@ -359,9 +359,9 @@ const config: ClientConfig = {
 
   visit: {
     kicker: 'The hideout',
-    title: 'Come see the Don',
+    title: 'Come see the Doctor',
     address: ['Old GT Road, opp. Servis Industries', 'Near Service Colony, next to Faran Marriage Hall', 'Gujrat, Punjab 50700'],
-    mapQuery: 'Don Of Burgers, Old GT Road, Servis Industries, Gujrat',
+    mapQuery: 'Old GT Road, Servis Industries, Gujrat',
     phones: [
       { label: 'Orders & bookings', display: '053-3520525', tel: '+92533520525', verify: 'From their menu posters (2019)' },
       { label: 'Alt. number', display: '053-3724744', tel: '+92533724744', verify: 'From an online directory; confirm which number is current' },
@@ -381,7 +381,7 @@ const config: ClientConfig = {
   demo: {
     by: 'Abdullah Khan',
     contact: 'https://writemerap-arch.github.io/portfolio/#contact',
-    note: 'Concept website made for Don of Burgers. This is not the official site.',
+    note: 'Concept website made for Doctor of Burgers. This is not the official site.',
   },
 };
 
