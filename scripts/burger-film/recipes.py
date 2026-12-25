@@ -1,7 +1,7 @@
 """
 Don of Burgers' menu as stacks of ingredients, bottom to top.
 
-Read off their own 2019 menu posters (clients/don-of-burgers/assets/photos) wherever one exists.
+Read off their own 2019 menu posters (clients/randys/assets/photos) wherever one exists.
 The Django and Chota Don have no poster, so they follow the menu description: confirm them with the owner.
 """
 import numpy as np

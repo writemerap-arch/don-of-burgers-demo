@@ -10,7 +10,7 @@ which runs on Hostinger's normal web hosting plans. It takes about 15 minutes.
 
 ## 1. Get the upload file
 
-`npm run build:hostinger -- don-of-burgers` makes `dist-hostinger/don-of-burgers.zip` and prints a **setup code**.
+`npm run build:hostinger -- randys` makes `dist-hostinger/randys.zip` and prints a **setup code**.
 (The code is also inside the zip, in `api/setup-code.php`. Anyone who has it could set the site up before you, so don't share the zip publicly.)
 
 ## 2. Make a database
@@ -36,13 +36,13 @@ If it mentions the `gd` extension or an old PHP version: hPanel → **Advanced �
 
 The live build leaves out the made-up demo values. Check these with the owner:
 
-- **Phone, address, map and reviews:** all made up. Phone and WhatsApp are in Settings → Contact; the address, map, header number and reviews are in `clients/don-of-burgers/config.ts` (`ordering`, `hero.ctas`, `visit`, `reviews`), then build again
+- **Phone, address, map and reviews:** all made up. Phone and WhatsApp are in Settings → Contact; the address, map, header number and reviews are in `clients/randys/config.ts` (`ordering`, `hero.ctas`, `visit`, `reviews`), then build again
 - **Delivery areas:** the 7 areas, fees and minimums are made up
 - **Payments:** only cash on delivery is on. Add the JazzCash or Easypaisa account and QR, then switch wallet payments on
 - **Opening hours:** orders are only taken during them (every day to 12:30 AM). Check them
 - **WhatsApp number, riders, promo codes:** empty until you add them
 - **Staff logins:** one per person. *Manager* runs orders, payments and the menu; *Kitchen* sees only the order board
-- **Menu:** three recipes and all prices need the owner's OK (`clients/don-of-burgers/research.md`)
+- **Menu:** the names, recipes and prices are samples: put in the real menu (`clients/randys/research.md`)
 
 The "Concept demo" ribbon, the "not the official site" footer note and the hidden-from-Google setting stay on. When the
 restaurant takes the site over, remove `demo` from the client config and the `robots` line from `index.html`, then build again.
@@ -71,7 +71,7 @@ they live in the database, `api/config.php`, `api/uploads` and `api/private`, wh
 `npm test` compares the PHP rules with the website's on thousands of random orders. For the full server:
 
 ```bash
-tests/hostinger-stack.sh dist-hostinger/don-of-burgers.zip mariadb 8081
+tests/hostinger-stack.sh dist-hostinger/randys.zip mariadb 8081
 ```
 
 ```bash

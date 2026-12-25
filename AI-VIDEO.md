@@ -1,7 +1,7 @@
 # Making a client's scroll video
 
 The hero and the "Every Don has a code" turntable are driven by a short video, cut into frames that play forward and backward as you scroll.
-Don of Burgers currently uses **3D renders made in code** (README → Coded burger films), labelled as renders on the page. Real footage beats them: swap it in when the owner films a clip.
+Randy's currently uses **3D renders made in code** (README → Coded burger films), labelled as renders on the page. Real footage beats them: swap it in when the owner films a clip.
 Replace it with the client's own burger before the demo goes in front of them.
 
 You need **one 5–15 second vertical clip of their signature burger, turning slowly on a dark background.** There are two ways to get it.
@@ -65,7 +65,7 @@ A 180° orbit is fine. You don't need a full 360°: the page plays the clip once
 ## Turn the clip into frames
 
 ```bash
-npm run frames -- don-of-burgers ~/Downloads/godfather-orbit.mp4
+npm run frames -- randys ~/Downloads/godfather-orbit.mp4
 ```
 
 Useful flags:

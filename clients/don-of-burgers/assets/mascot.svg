@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true">
-  <!-- the logo's burger with its doctor's head mirror, in one colour -->
-  <path fill="currentColor" fill-rule="evenodd" d="M18 104 Q18 26 100 24 Q182 26 182 104 Z M100 40 a30 30 0 1 0 .01 0 Z"/>
-  <path fill="currentColor" d="M100 46 a24 24 0 1 0 .01 0 Z"/>
-  <path fill="none" style="stroke: var(--primary, #faac14)" stroke-width="9" stroke-linecap="round" d="M100 57 V83 M87 70 H113"/>
-  <path fill="currentColor" d="M12 112 H188 Q188 128 174 126 Q162 140 148 126 Q136 140 124 126 Q112 140 100 126 Q88 140 76 126 Q64 140 52 126 Q38 140 26 126 Q12 128 12 112 Z"/>
-  <path fill="currentColor" d="M20 146 H180 Q178 178 100 180 Q22 178 20 146 Z"/>
-</svg>

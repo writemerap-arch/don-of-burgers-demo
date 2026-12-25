@@ -4,13 +4,13 @@ One codebase, many restaurant demos. Each prospect is a folder in `clients/` hol
 The shared template turns it into a scroll-animated site with the client's colours, fonts, menu, ordering tray and map:
 
 - **Scroll video**: the hero and the "anatomy" turntable scrub through a real video of the burger as you scroll (Apple-style image sequence)
-- **Coded films** (Don of Burgers): each burger is modelled in code from its poster and ray-traced in Blender, then used for the hero loop, the scroll film, the 3D section and a looping clip on every burger card
+- **Coded films** (Randy's): each burger is modelled in code and ray-traced in Blender, then used for the hero loop, the scroll film, the 3D section and a looping clip on every burger card
 - **Photography**: menu cards, "evidence" polaroids and a full-size close-up viewer, plus a build-your-own with a printed order ticket
 
 ```
 clients/
   _template/          ← copied by `npm run new-client`
-  don-of-burgers/     ← first demo (Gujrat)
+  randys/             ← Randy's (sample details; was Don of Burgers, then Doctor of Burgers)
     config.ts         ← everything client-specific lives here
     research.md       ← sources + what to confirm with the owner
     assets/logo.svg, mascot.svg, photos/*.jpg
@@ -54,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Runs the default client (Don of Burgers) at http://localhost:5173. Add `?review` to the URL to outline every guessed field.
+Runs the default client (Randy's) at http://localhost:5173. Add `?review` to the URL to outline every guessed field.
 
 ```bash
 CLIENT=some-client npm run dev
@@ -109,7 +109,7 @@ A tall section that plays a short film as visitors scroll: the item turns in, co
    `python3 scripts/photo-to-3d.py photo.jpg clients/<slug>/assets/3d/item`
    It cuts the item out, estimates its depth and writes `item-color.webp`, `item-depth.png`, `item.json` and `item-grid.jpg`. It runs on the CPU in under a minute; the models download on first run (about 1 GB in all). Everything it uses is free for commercial work: BiRefNet and rembg are MIT, Depth Anything V2 Small is Apache-2.0.
 3. **Mark the layers.** Open `item-grid.jpg` and note, for each line between two layers (top first), a few points from left to right in its 0..1 grid. Put them in `cuts` in `item.json`, for example `[[[0, 0.42], [0.5, 0.33], [1, 0.31]], [[0, 0.64], [1, 0.54]]]`, or save them to a file and re-run with `--cuts cuts.json`. Four or five layers read best. `item-grid.jpg` is only for you; it's not committed.
-4. **Add it to the config:** import `item.json`, `item-color.webp` and `item-depth.png` (see `clients/don-of-burgers/config.ts`), then fill `showcase: { item, relief: { color, depth, meta }, layers, kicker, title, sub?, credit? }` with one `{ title, note }` per layer, top first, and add `'showcase'` to `sections`. The item's menu card gets a "3D" button that jumps to the section.
+4. **Add it to the config:** import `item.json`, `item-color.webp` and `item-depth.png` (see `clients/randys/config.ts`), then fill `showcase: { item, relief: { color, depth, meta }, layers, kicker, title, sub?, credit? }` with one `{ title, note }` per layer, top first, and add `'showcase'` to `sections`. The item's menu card gets a "3D" button that jumps to the section.
 
 If the photo isn't the restaurant's own, check its licence allows commercial use, fill `credit`, and list it in `assets/3d/CREDITS.md`.
 
@@ -131,7 +131,7 @@ PY=.venv/bin/python OUT=/tmp/burger-film scripts/burger-film/render-all.sh
 ```
 
 ```bash
-.venv/bin/python scripts/burger-film/encode.py /tmp/burger-film clients/don-of-burgers/assets
+.venv/bin/python scripts/burger-film/encode.py /tmp/burger-film clients/randys/assets
 ```
 
 In the config, `films` puts a clip on a menu card, `sequence.hero` is the hero loop, and `sequence.build: true` makes the scroll film build

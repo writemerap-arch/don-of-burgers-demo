@@ -2,7 +2,7 @@
 /**
  * Builds one client for real orders on Hostinger (or any PHP 8 + MySQL hosting):
  *
- *   npm run build:hostinger -- don-of-burgers
+ *   npm run build:hostinger -- randys
  *
  * → dist-hostinger/<slug>/      the files that go in public_html
  * → dist-hostinger/<slug>.zip   the same, ready to upload and extract there
@@ -15,10 +15,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const slug = process.argv[2] || 'don-of-burgers';
+const slug = process.argv[2] || 'randys';
 const cfg = join(root, 'clients', slug, 'config.ts');
 if (!existsSync(cfg)) throw new Error(`No client at clients/${slug}`);
-if (!readFileSync(cfg, 'utf8').includes("'php'")) throw new Error(`clients/${slug}/config.ts has no live mode: copy the \`live\` lines from clients/don-of-burgers/config.ts`);
+if (!readFileSync(cfg, 'utf8').includes("'php'")) throw new Error(`clients/${slug}/config.ts has no live mode: copy the \`live\` lines from clients/randys/config.ts`);
 
 const out = join(root, 'dist-hostinger', slug);
 rmSync(out, { recursive: true, force: true });

@@ -176,7 +176,7 @@ export interface ClientConfig {
     marquee: string[];
   };
   anatomy: { kicker: string; title: string; sub: string; callouts: Callout[] };
-  signatures: { kicker: string; title: string; ids: string[]; navLabel?: string; /** word before each photo's number (Exhibit) */ photoLabel?: string; /** text of the close-up button */ photoButton?: string };
+  signatures: { kicker: string; title: string; ids: string[]; navLabel?: string; /** word before each photo's number (Exhibit) */ photoLabel?: string; /** text of the close-up button */ photoButton?: string; /** top line of each card: 'File' Nº 01 … 'Classified' */ cardLabel?: string; stamp?: string };
   menu: {
     kicker: string;
     title: string;

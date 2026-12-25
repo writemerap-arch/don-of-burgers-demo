@@ -149,7 +149,7 @@ export function signatures(cfg: ClientConfig) {
               .map(
                 (it, i) => `
               <article class="dossier${i === 0 ? ' is-active' : ''}" data-i="${i}" data-id="${it.id}"${verify(it.verify)}>
-                <div class="dossier__top"><span>File Nº ${String(i + 1).padStart(2, '0')}</span><span>Classified</span></div>
+                <div class="dossier__top"><span>${esc(s.cardLabel ?? 'File')} Nº ${String(i + 1).padStart(2, '0')}</span><span>${esc(s.stamp ?? 'Classified')}</span></div>
                 <h3 class="dossier__name">${esc(it.name)}</h3>
                 ${it.alias ? `<p class="dossier__alias">a.k.a. “${esc(it.alias)}”</p>` : ''}
                 <p class="dossier__desc">${esc(it.desc ?? '')}</p>

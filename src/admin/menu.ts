@@ -107,7 +107,7 @@ export function renderMenu(ctx: Ctx, el: HTMLElement) {
       extra: id && !pinned.has(id) ? '<button class="a-btn a-btn--danger a-mr-auto" value="delete" formnovalidate>Delete</button>' : '',
       body: `<div class="a-form2">
         <label class="a-field"><span>Name</span><input name="name" required maxlength="60" value="${esc(it.name)}"></label>
-        <label class="a-field"><span>Nickname <small>optional, e.g. “Head of the burger ward”</small></span><input name="alias" maxlength="60" value="${esc(it.alias ?? '')}"></label>
+        <label class="a-field"><span>Nickname <small>optional, e.g. “Two hands required”</small></span><input name="alias" maxlength="60" value="${esc(it.alias ?? '')}"></label>
         <label class="a-field a-span2"><span>Description</span><textarea name="desc" rows="2" maxlength="300">${esc(it.desc ?? '')}</textarea></label>
         <label class="a-field"><span>Price (${esc(ctx.cfg.currency)})</span><input name="price" type="number" min="0" step="1" required value="${it.price}"></label>
         <label class="a-field"><span>Old price <small>shown crossed out, for deals</small></span><input name="was" type="number" min="0" step="1" value="${it.was ?? ''}"></label>

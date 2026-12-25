@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds every client into dist/<slug>/ so one deploy serves yoursite.com/<slug>/
-import { readdirSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,16 @@ for (const slug of clients) {
     env: { ...process.env, CLIENT: slug, BASE: `${prefix}/${slug}/`, OUT_DIR: `dist/${slug}` },
   });
 }
+// Old addresses keep working: clients/redirects.json maps an old slug to the new one
+const moved = join(root, 'clients', 'redirects.json');
+if (!only && existsSync(moved))
+  for (const [from, to] of Object.entries(JSON.parse(readFileSync(moved, 'utf8'))))
+    for (const page of ['', 'admin/']) {
+      const dir = join(root, 'dist', from, page);
+      const url = `${prefix}/${to}/${page}`;
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Moved</title><meta http-equiv="refresh" content="1;url=${url}"><script>location.replace(${JSON.stringify(url)} + location.search + location.hash)</script><a href="${url}">This page has moved</a>`);
+    }
 // No index page on purpose: prospects must not be able to browse each other's demos.
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist', 'robots.txt'), 'User-agent: *\nDisallow: /\n');
