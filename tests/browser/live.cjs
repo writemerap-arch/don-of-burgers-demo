@@ -54,7 +54,7 @@ const ok = (n, c, more = '') => (c || bad++, console.log(c ? 'ok  ' : 'FAIL', n,
   if (!(await office.locator('[data-accts] tbody tr').count())) await office.click('[data-add=acct]');
   await office.fill('[name=a_title]', 'Bilal Ahmed');
   await office.fill('[name=a_number]', '0301 2345678');
-  await office.setInputFiles('[data-accts] input[type=file]', 'clients/randys/assets/photos/juicy-joe.jpg');
+  await office.setInputFiles('[data-accts] input[type=file]', 'clients/don-of-burgers/assets/photos/juicy-joe.jpg');
   await office.locator('[data-accts] .a-qr img').waitFor();
   await office.locator('[data-form=payments] .a-btn--brand').click();
   await office.waitForTimeout(700);
@@ -79,7 +79,7 @@ const ok = (n, c, more = '') => (c || bad++, console.log(c ? 'ok  ' : 'FAIL', n,
   await office.locator('[data-price="the-godfather"]').press('Tab');
   await office.waitForTimeout(500);
   await office.click('[data-edit="juicy-joe"]');
-  await office.setInputFiles('dialog[open] [data-file]', 'clients/randys/assets/photos/juicy-joe.jpg');
+  await office.setInputFiles('dialog[open] [data-file]', 'clients/don-of-burgers/assets/photos/juicy-joe.jpg');
   await office.locator('dialog[open] [data-upmsg]:has-text("ready")').waitFor();
   await office.click('dialog[open] button[value=ok]');
   await office.waitForTimeout(600);
@@ -149,7 +149,7 @@ const ok = (n, c, more = '') => (c || bad++, console.log(c ? 'ok  ' : 'FAIL', n,
   await buy('wallet');
   ok('customer sees the real account', (await track()).includes('0301 2345678'));
   await phone.fill('[data-claim] [name=tid]', 'TID778899');
-  await phone.setInputFiles('[data-claim] [name=proof]', 'clients/randys/assets/photos/don-montana.jpg');
+  await phone.setInputFiles('[data-claim] [name=proof]', 'clients/don-of-burgers/assets/photos/don-montana.jpg');
   await phone.click('[data-claim] button:not([type=button])');
   await phone.locator('.track__status:has-text("Checking payment")').waitFor();
   await office.locator('[data-colbox=pay] [data-act=open]').click({ timeout: 12000 });

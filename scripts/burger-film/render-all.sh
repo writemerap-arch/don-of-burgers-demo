@@ -2,7 +2,7 @@
 # Renders every burger film (about 2-3 hours on 4 cores). Safe to stop and re-run: finished frames are kept.
 #   python3 -m venv .venv && .venv/bin/pip install bpy scipy pillow
 #   PY=.venv/bin/python OUT=/tmp/burger-film ./render-all.sh [scroll|cards]
-# Then: $PY encode.py $OUT ../../clients/randys/assets
+# Then: $PY encode.py $OUT ../../clients/don-of-burgers/assets
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PY=${PY:-python3}

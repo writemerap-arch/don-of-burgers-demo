@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true">
-  <!-- the logo's burger in one colour, with an R on the bun -->
-  <path fill="currentColor" d="M16 112 Q16 18 100 16 Q184 18 184 112 Z"/>
-  <text x="100" y="96" text-anchor="middle" font-family="Ultra, Georgia, serif" font-size="76" style="fill: var(--primary, #faac14)">R</text>
-  <path fill="currentColor" d="M10 120 H190 Q190 136 176 134 Q164 148 150 134 Q138 148 126 134 Q114 148 102 134 Q90 148 78 134 Q66 148 54 134 Q40 148 28 134 Q10 136 10 120 Z"/>
-  <path fill="currentColor" d="M18 154 H182 Q180 184 100 186 Q20 184 18 154 Z"/>
-</svg>
